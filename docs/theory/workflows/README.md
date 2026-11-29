@@ -10,6 +10,8 @@
 | Обработка заказа, подключение Java, Zeebe, job workers, повторы и incidents | [Camunda для начинающих](camunda.md#гайд-для-начинающих) · [Конспект](camunda.md#ответ-за-минуту) |
 | Timeout job, ранний callback, дедлайн оплаты и версия процесса | [Сбои долгоживущих процессов](workflow-failures.md) |
 
+В [платёжном кейсе SDIA](../architecture/cases/payment-platform.md#2-команда-событие-и-сигнал-внутри-bpmn) показан OpenBPM: ожидание ответа Billing, external task и прерывание подпроцесса колбэком.
+
 **Практика:** [обработка заказа в Camunda 8](../../labs/camunda/README.md)
 
 **Собеседование:** [BPMN и Camunda](../../interview/base/bpmn.md)

@@ -39,6 +39,8 @@ class CollectionsContractsTest {
         Comparator<String> byLength = Comparator.comparingInt(String::length);
         Set<String> words = new TreeSet<>(byLength);
 
+        String s = "we";
+        Arrays.sort(s.toCharArray());
         // Строки отличаются по equals, но сравнение только по длине даёт 0.
         assertTrue(words.add("cat"));
         assertFalse(words.add("dog"));

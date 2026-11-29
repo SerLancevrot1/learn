@@ -71,6 +71,10 @@ sum(rate(http_request_duration_seconds_count{route="/checkout"}[5m]))
 
 [Google SRE Workbook, Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)
 
+## Практика: отставание одной операции в SDIA
+
+Когда клиент говорит «платёж пропал», сначала уточни, где он его ищет. Для карточки проверь Billing, для отчёта — ClickHouse, для вебхука — Notifications. По одному публичному UUID найди ожидание BPMN, затем `eventId` команды и `commandId` ответа. Для отчётной задержки сравни одну доставку в трёх точках: Billing outbox, ClickHouse `event_log` и `projection`. Пропуск на каждом участке ведёт к своей группе причин. Корректность денег подтверждай проводками и уникальным ключом capture. [Пошаговые запросы на учебном стенде](../../labs/sdia/README.md#2-пройди-один-платёж-по-таблицам)
+
 ## Самопроверка
 
 <details>

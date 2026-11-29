@@ -13,5 +13,6 @@
 | OAuth 2.0, OpenID Connect, Keycloak и PKCE | [Стенд OAuth](oauth/README.md) |
 | Репликация и PITR | [Стенд PostgreSQL](postgresql/README.md) |
 | BPMN, обработка заказа, повторы и incidents | [Стенд Camunda 8](camunda/README.md) |
+| От учебного Outbox до реального BPMN, проводки и отчёта | [Практикум по SDIA](sdia/README.md) |
 
 Если впервые запускаешь стенд, начни с [команд Docker Compose](../interview/tech-lead.md#как-запускать-стенды-в-docker). Для подготовки к повторному собеседованию есть [план на четыре недели](../interview/tech-lead.md).

@@ -16,6 +16,9 @@
 | [Безопасность](security/README.md) | TLS, mTLS, OAuth 2.0, OIDC и Spring Security |
 | [Эксплуатация](operations/README.md) | Docker, Kubernetes, метрики, логи, трассировки и алерты |
 | [Рабочие заметки](engineering/README.md) | [Терминал Linux и PowerShell с нуля](engineering/terminal.md), Git, IntelliJ IDEA, работа с ИИ и Codex, промпты, skills, субагенты и Spec Kit |
+| [Proselyte](proselyte/README.md) | Четыре недели теории по архитектуре платёжной системы, устойчивости и эксплуатации |
+
+**Сквозной кейс из кода:** [платёжная платформа SDIA](architecture/cases/payment-platform.md). Один платёж связывает HTTP-идемпотентность, BPMN, RabbitMQ, проводки и пересобираемую проекцию. [Карта теории, решений и кода](architecture/cases/payment-platform.md#карта-решений-и-кода) · [Маршрут от лабораторной до рабочего кода](architecture/cases/sdia/README.md).
 
 Проект собирается под Java 17: см. [pom.xml](../../pom.xml). В конспектах отдельно помечены возможности новых версий Java.
 
