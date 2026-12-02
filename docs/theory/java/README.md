@@ -17,9 +17,10 @@
 | Java Memory Model, happens-before, volatile, CAS, блокировки, гонки | [Многопоточность](concurrency.md) |
 | Атомарные инварианты, публикация снимков, лимиты и отмена | [Общее состояние в нескольких потоках](concurrent-state.md) |
 | Пулы потоков, CompletableFuture, Fork/Join, виртуальные потоки, ThreadLocal | [Выполнение задач](async.md) |
+| Композиция, обработка ошибок, таймауты, отмена и разбор кода на интервью | [CompletableFuture](completable-future.md) |
 | HTTP-клиент, тайм-ауты фаз, чтение тела, HTTP/2 и прокси | [Сетевые вызовы Java](http-clients.md) |
 | Фазы Maven, scopes, BOM, Java release и диагностика classpath | [Сборка Maven](maven.md) |
 
-**Практика:** [коллекции](../../../src/main/java/ru/learn/collections/README.md) · [дженерики](../../../src/main/java/ru/learn/generic/README.md) · [Stream API](../../../src/main/java/ru/learn/stream/api/README.md) · [многопоточность](../../../src/main/java/ru/learn/cuncurrent/README.md)
+**Практика:** [коллекции](../../../src/main/java/ru/learn/collections/README.md) · [дженерики](../../../src/main/java/ru/learn/generic/README.md) · [Stream API](../../../src/main/java/ru/learn/stream/api/README.md) · [CompletableFuture](../../../src/main/java/ru/learn/cuncurrent/async/README.md) · [многопоточность](../../../src/main/java/ru/learn/cuncurrent/README.md)
 
 **Собеседование:** [Java Core и JVM](../../interview/base/java.md) · [Многопоточность](../../interview/advanced/concurrency.md) · [Коллекции и Stream API](../../interview/advanced/collections.md)

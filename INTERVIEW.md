@@ -28,7 +28,7 @@
 | [BPMN и Camunda](docs/interview/base/bpmn.md) | 18 | Выбор движка, Camunda 7 и 8, повтор job, корреляция, компенсации и миграция |
 | [SOLID и паттерны проектирования](docs/interview/base/patterns.md) | 26 | Все 23 паттерна GoF, примеры применения и цена абстракций |
 
-[Java Collections](docs/theory/java/collections.md) · [Практикум с решениями и мини-собеседованием](src/main/java/ru/learn/collections/README.md)
+[Java Collections](docs/theory/java/collections.md) · [Практикум с решениями и мини-собеседованием](src/main/java/ru/learn/collections/README.md) · [CompletableFuture: вопросы и разбор кода](docs/theory/java/completable-future.md)
 
 ## Как работать с ответами
 

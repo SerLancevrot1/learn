@@ -67,6 +67,8 @@ jshell --execution local "-J-Dfile.encoding=UTF-8" src/main/java/ru/learn/cuncur
 
 ## 6. Асинхронные цепочки и вычисления
 
+[Практикум по CompletableFuture](async/README.md) с 45 задачами и шпаргалкой по API.
+
 | Пример | Что посмотреть |
 | --- | --- |
 | [CompletableFutureDemo](async/CompletableFutureDemo.java) | `thenCompose` запускает зависимый запрос, `thenApply` применяет скидку, `thenCombine` добавляет независимый тариф доставки. |
