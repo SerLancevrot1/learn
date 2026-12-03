@@ -18,6 +18,8 @@
 | Зерно результата, интервалы из событий, LATERAL и рекурсивный CTE | [SQL для истории и отчётности](postgresql/query-patterns.md) |
 | Составные индексы, плохая оценка строк, EXPLAIN и безопасный rollout | [Индексы и планы](postgresql/performance.md) |
 | Секции, pruning, BRIN, HOT и операции хранения истории | [Большие таблицы PostgreSQL](postgresql/large-tables.md) |
+| Возраст XID и MultiXact, freeze и диагностика VACUUM | [Почему стареет холодный архив](postgresql/xid-freeze.md) |
+| Изоляция данных, политика RLS и контекст в JDBC-пуле | [Одна сессия, разные арендаторы](postgresql/rls-and-jdbc-pooling.md) |
 | ACID, MVCC, уровни изоляции, блокировки, write skew | [Транзакции PostgreSQL](postgresql/transactions.md) |
 | JDBC-пул, lock waits, pg_stat_statements и диагностика планов | [Диагностика PostgreSQL](postgresql/diagnostics.md) |
 | PgBouncer, режимы pooling, очереди и бюджет соединений на релиз и отказ | [Пулы соединений](postgresql/connection-pooling.md) · [Локальная лабораторная](../../labs/database-wait-layers.md) |

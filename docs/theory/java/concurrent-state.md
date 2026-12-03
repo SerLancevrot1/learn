@@ -1,6 +1,6 @@
 # Общее состояние в Java: снимки, инварианты и остановка
 
-[Java](README.md) · [JMM и синхронизаторы](concurrency.md) · [Исполнение задач](async.md)
+[Java](README.md) · [JMM и синхронизаторы](concurrency.md) · [Исполнение задач](async.md) · [Публикация через VarHandle](varhandle-publication.md)
 
 ## Сначала назови инвариант
 

@@ -1,6 +1,6 @@
 # Kubernetes: почему релиз, масштабирование и остановка меняют трафик
 
-[Эксплуатация](README.md) · [Объекты и пробы Kubernetes](devops.md) · [Spring Boot](../spring/boot-configuration.md)
+[Эксплуатация](README.md) · [Объекты и пробы Kubernetes](devops.md) · [Spring Boot](../spring/boot-configuration.md) · [Kafka lag и KEDA](kafka-queue-scaling.md)
 
 ## Деплой из трёх состояний
 

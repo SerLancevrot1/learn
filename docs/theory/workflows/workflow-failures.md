@@ -1,6 +1,6 @@
 # Долгоживущие процессы: сообщения, таймеры и восстановление заданий
 
-[BPMN и Camunda](README.md) · [Camunda 7 и 8](camunda.md) · [Резервирование ресурсов](../architecture/cases/reservations.md)
+[BPMN и Camunda](README.md) · [Camunda 7 и 8](camunda.md) · [Резервирование ресурсов](../architecture/cases/reservations.md) · [Проверка после восстановления](disaster-recovery.md)
 
 ## Состояние владельца и состояние маршрута
 

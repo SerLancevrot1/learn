@@ -25,6 +25,7 @@
 | Classpath, модули, jlink и расследование проблем процесса | [Сценарии работы JVM](jvm-runtime-cases.md) · [Посмотреть монитор в записи JFR](jvm-runtime-cases.md#практикум-jfr-два-стека-одна-причина) |
 | Java Memory Model, happens-before, volatile, CAS, блокировки, гонки | [Многопоточность](concurrency.md) |
 | Атомарные инварианты, публикация снимков, лимиты и отмена | [Общее состояние в нескольких потоках](concurrent-state.md) |
+| Plain, opaque, acquire/release и volatile | [Что публикует VarHandle](varhandle-publication.md) |
 | Ограниченная очередь, Single Flight, владение состоянием, отмена и fan-out | [Паттерны конкурентного кода](concurrency-design-patterns.md) · [Остановка по фазам](concurrency-design-patterns.md#остановка-инварианты-для-принятой-работы) |
 | Пулы потоков, CompletableFuture, Fork/Join, виртуальные потоки, ThreadLocal | [Выполнение задач](async.md) |
 | Композиция, обработка ошибок, таймауты, отмена и разбор кода на интервью | [CompletableFuture](completable-future.md) |

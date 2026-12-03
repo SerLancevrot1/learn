@@ -9,6 +9,7 @@
 | Dockerfile, Kubernetes, пробы, лимиты, rollout, HPA и CI/CD | [DevOps](devops.md) |
 | Rolling update, EndpointSlice, PDB, drain и пределы HPA | [Релизы и масштабирование Kubernetes](kubernetes-rollouts.md) |
 | GitOps: desired/live/runtime, drift, порядок sync и обратимость | [GitOps и откат](gitops-reconciliation.md) |
+| Kafka lag, возраст работы, KEDA и безопасный scale-down | [Масштабирование очереди](kafka-queue-scaling.md) |
 | Метрики, PromQL, кардинальность, логи, трейсы, алерты и разбор инцидента | [Наблюдаемость](observability.md) |
 | Сброс счётчиков, несовместимые бакеты, очереди Collector и ложное улучшение на нагрузке | [Можно ли доверять графику?](telemetry-trust.md) |
 | Хвост задержки, бизнес-эффекты, sampling и расход error budget | [Пошаговая диагностика инцидентов](incident-investigation.md) |
