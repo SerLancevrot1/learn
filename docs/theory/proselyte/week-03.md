@@ -571,7 +571,7 @@
 
 - Google SRE Book, Monitoring Distributed Systems: четыре золотых сигнала, симптомы и причины, требования к оповещениям. [https://sre.google/sre-book/monitoring-distributed-systems/](<https://sre.google/sre-book/monitoring-distributed-systems/>)
 - Brendan Gregg, The USE Method: метод обхода ресурсов с примерами списков для разных систем. [https://www.brendangregg.com/usemethod.html](<https://www.brendangregg.com/usemethod.html>)
-- Tom Wilkie, The RED Method: как единообразно измерять сервисы и как RED соотносится с USE. [https://grafana.com/blog/2018/08/02/the-red-method-how-to-instrument-your-services/](<https://grafana.com/blog/2018/08/02/the-red-method-how-to-instrument-your-services/>)
+- Tom Wilkie, The RED Method: как единообразно измерять сервисы и как RED соотносится с USE. [https://grafana.com/blog/the-red-method-how-to-instrument-your-services/](<https://grafana.com/blog/the-red-method-how-to-instrument-your-services/>)
 - Google SRE Book, Service Level Objectives: показатели, цели и выбор того, что измерять. [https://sre.google/sre-book/service-level-objectives/](<https://sre.google/sre-book/service-level-objectives/>)
 - Google SRE Workbook, Alerting on SLOs: оповещения по скорости расхода бюджета ошибок на нескольких интервалах. [https://sre.google/workbook/alerting-on-slos/](<https://sre.google/workbook/alerting-on-slos/>)
 - Google SRE Book, Addressing Cascading Failures: как перегрузка распространяется по системе и чем её останавливают. [https://sre.google/sre-book/addressing-cascading-failures/](<https://sre.google/sre-book/addressing-cascading-failures/>)

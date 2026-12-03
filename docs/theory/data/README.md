@@ -2,7 +2,14 @@
 
 [Все конспекты](../README.md)
 
-Для работы с PostgreSQL начни с SQL и схемы. Подбор типа хранилища и кеширование можно читать отдельно.
+**Маршрут Tech Lead:** сначала защити денежный инвариант и разбери конкурентную запись, затем отличи очередь блокировок от дорогого плана. После этого спланируй совместимый релиз схемы, разыграй потерю primary и пересчёт витрины. Результат каждого блока — проверка и решение с обозначенным компромиссом, а не список терминов.
+
+| Контрольный кейс | Что показать прежде чем идти дальше |
+| --- | --- |
+| [Два возврата одного платежа](postgresql/transactions.md#сериализовать-возвраты-по-строке-владельцу) | Какое правило защищено, кто все писатели и как повтор не создаёт вторую проводку |
+| [Новый статус при rolling update](postgresql/schema-migrations.md#сценарий-с-новой-колонкой) | Матрицу совместимости, критерий перехода и последнюю версию, на которую ещё можно откатиться |
+| [База без кеша](cache-failures.md#практика-бюджет-холодного-пути) | Общий предел fallback, наблюдаемые метрики и контракт при устаревании |
+| [Пересборка отчёта](derived-views.md#backfill-и-проверка-результата) | Позицию входа, проверку полноты, способ переключения и обратный маршрут |
 
 | Тема | Где читать |
 | --- | --- |
@@ -21,7 +28,7 @@
 | SQL, NoSQL, OLTP и OLAP: что подходит под запросы и гарантии | [Выбор хранилища](storage-selection.md) |
 | Версии производных документов, снимки Iceberg и пересчёт витрин | [От событий к MongoDB и Iceberg](derived-views.md) |
 
-**Практика:** [две сессии PostgreSQL](../../labs/spring-postgres-outbox.md#postgresql-потерянное-обновление) · [репликация и восстановление PostgreSQL](../../labs/postgresql/README.md) · [Redis](../../../src/main/java/ru/learn/redis/README.md) · [MongoDB](../../../src/main/java/ru/learn/mongo/README.md) · [Data Lake](../../../src/main/java/ru/learn/datalake/README.md)
+**Практика:** [две сессии PostgreSQL](../../labs/spring-postgres-outbox.md#postgresql-потерянное-обновление) · [диагностика блокировки в трёх сессиях](../../labs/postgresql/lock-triage.md) · [репликация и восстановление PostgreSQL](../../labs/postgresql/README.md) · [Redis](../../../src/main/java/ru/learn/redis/README.md) · [MongoDB](../../../src/main/java/ru/learn/mongo/README.md) · [Data Lake](../../../src/main/java/ru/learn/datalake/README.md)
 
 **Собеседование:** [SQL и PostgreSQL](../../interview/base/sql.md) · [MongoDB и Data Lake](../../interview/base/data.md) · [Redis, MongoDB и Data Lake](../../interview/advanced/storage.md)
 

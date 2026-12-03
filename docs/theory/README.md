@@ -2,6 +2,8 @@
 
 [Главная](../../README.md) · [Собеседования](../../INTERVIEW.md) · [Лабораторные](../labs/README.md)
 
+Для последовательной подготовки открой [сценарий на 8–12 недель](preparation-scenario.md): в нём часы на темы, практические рубежи и контрольные вопросы.
+
 Выбери раздел по теме. В его оглавлении есть конспекты, ссылки на упражнения и вопросы.
 
 | Раздел | Что внутри |
@@ -15,6 +17,7 @@
 | [BPMN и Camunda](workflows/README.md) | Модели процессов, движки, задания и повторная обработка |
 | [Безопасность](security/README.md) | TLS, mTLS, OAuth 2.0, OIDC и Spring Security |
 | [Эксплуатация](operations/README.md) | Docker, Kubernetes, метрики, логи, трассировки и алерты |
+| [Руководство людьми](people-leadership/README.md) | Мандат Tech Lead, делегирование, обратная связь, развитие и ответы на интервью |
 | [Рабочие заметки](engineering/README.md) | [Терминал Linux и PowerShell с нуля](engineering/terminal.md), Git, IntelliJ IDEA, работа с ИИ и Codex, промпты, skills, субагенты и Spec Kit |
 | [Proselyte](proselyte/README.md) | Четыре недели теории по архитектуре платёжной системы, устойчивости и эксплуатации |
 

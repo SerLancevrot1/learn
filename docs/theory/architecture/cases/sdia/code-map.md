@@ -2,6 +2,10 @@
 
 [Маршрут по двум проектам](README.md) · [Решения и ADR](../payment-platform.md#карта-решений-и-кода) · [Проверки отказов](verification.md)
 
+Приём вернул `202`, но проекция не изменилась. Можно найти обработчик по имени, но этого мало, чтобы понять, что действительно выполнилось.
+
+*С какого факта начать разбор?* Возьми идентификатор одной операции и пройди по вызовам, сохранённым состояниям и подтверждениям. **Совпадение имени класса с названием шага не подтверждает, что шаг был вызван.**
+
 ## Входы и границы доверия
 
 | Как войти | Куда ведёт маршрут | Что защищает эту границу |
@@ -46,6 +50,17 @@
 | Обработка и компенсация | `RefundWorker.runOne()` захватывает строку, делает HTTP и применяет итог только со своим lease. Отказ оставляет `refund_compensations.PENDING`. `RefundService.compensate()` завершает задание и снимает резерв атомарно. [Воркер](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/main/java/com/sdia/payments/billing/internal/service/RefundWorker.java#L49) · [Освобождение](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/main/java/com/sdia/payments/billing/internal/service/RefundService.java#L146) | `refunds.lease_token/next_attempt/reserved`, `refund_compensations`, `manual_reviews` |
 | Провайдерская выписка | `ReconciliationService` сначала предлагает восстановление по доказательству, потом сверяет состояния, суммы и наличие проводки. `RecoveryService` ищет совпадение UUID/reference, суммы, валюты и типа, предпочитает подтверждённый успех. [Сверка](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/main/java/com/sdia/payments/billing/internal/service/ReconciliationService.java#L56) · [Выбор доказательства](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/main/java/com/sdia/payments/billing/internal/service/RecoveryService.java#L117) | `reconciliation_runs`, `reconciliation_items`, `manual_reviews` |
 | Проверка корректности | `InvariantOracle.check()` и SQL проверяют лимит возвратов, уникальность логической оплаты и capture, баланс журнала и связь статуса с проводками. [Oracle](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/main/java/com/sdia/payments/billing/internal/service/InvariantOracle.java#L31) · [SQL](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/scripts/module2-invariants.sql) | Источник проверки — Billing. Отчёт только отражает полученные снимки. |
+
+### Как расследовать спорный возврат
+
+Не начинай с ClickHouse. По UUID в Billing сначала найди родительский платёж и строку возврата. Затем последовательно проверь четыре свидетельства:
+
+1. **Остаток по платежу:** какие строки вошли в `withinLimit`; `MANUAL_REVIEW` может учитываться даже без резерва. Проверь один и тот же порядок захвата родителя и возврата в обычном пути, callback и компенсации.
+2. **Резерв по мерчанту и валюте:** есть ли у спорного возврата `reserved`, совпадает ли сумма резервов с `pending`; отметка `FAILED` не доказывает освобождение. Учитывай параллельные расходы мерчанта на других платежах при сверке изменения баланса.
+3. **Денежный факт:** ключ `(operation_id, 'REFUND')` и журнал проводок. Сравни сумму дебета и кредита по валюте; несколько строк одного журнала закономерны.
+4. **Внешнее доказательство:** callback/статус/сверка подтверждают тот же тип операции, ID, сумму и валюту. Расхождение с журналом может требовать ручного пути, а не повторной команды возврата.
+
+Если выполняешь несколько запросов к меняющимся таблицам для доказательства общего факта, используй согласованный read-only снимок. В закреплённом [SQL-оракуле](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/scripts/module2-invariants.sql) проверки выполняются при `REPEATABLE READ`; каждая выборка выводит именно нарушения. Она не доказывает тождество с провайдерской выпиской или доставку уведомлений, которые проверяются отдельно.
 
 ## B4. Доставка, чтение и эксплуатация
 

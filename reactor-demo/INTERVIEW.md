@@ -226,7 +226,7 @@ return tx.transactional(repository.updateMany()).take(1);
 <details>
 <summary>Разбор</summary>
 
-`take(1)` посылает отмену вверх после первого элемента. Spring может откатить реактивную транзакцию по отмене. Пока транзакционная цепочка не завершилась, наблюдаемая строка ещё не доказывает успешный commit. Если нужно изменить все строки и вернуть только число изменений, агрегируй результат внутри транзакции и обеспечь её нормальное завершение. Проверь состояние БД в интеграционном тесте после успеха и после отмены. [Spring TransactionalOperator](https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/programmatic.html)
+`take(1)` посылает отмену вверх после первого элемента. Spring может откатить реактивную транзакцию по отмене. Пока транзакционная цепочка не завершилась, наблюдаемая строка ещё не доказывает успешный commit. Если нужно изменить все строки и вернуть только число изменений, агрегируй результат внутри транзакции и обеспечь её нормальное завершение. Проверь состояние БД в интеграционном тесте после успеха и после отмены. [Spring TransactionalOperator](https://github.com/spring-projects/spring-framework/blob/v6.2.3/framework-docs/modules/ROOT/pages/data-access/transaction/programmatic.adoc)
 
 </details>
 

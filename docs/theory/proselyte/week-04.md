@@ -698,7 +698,7 @@ ArchOps это внедрение архитектуры в процесс ра�
 
 ## Что почитать
 
-- OWASP API Security Top 10: самые распространённые уязвимости прикладных интерфейсов, включая нарушение авторизации на уровне объекта. [https://owasp.org/API-Security/](<https://owasp.org/API-Security/>)
+- OWASP API Security Top 10: самые распространённые уязвимости прикладных интерфейсов, включая нарушение авторизации на уровне объекта. [Официальный проект OWASP API Security](https://github.com/OWASP/API-Security)
 - RFC 6749, The OAuth 2.0 Authorization Framework: роли и способы получения токена. [https://www.rfc-editor.org/rfc/rfc6749](<https://www.rfc-editor.org/rfc/rfc6749>)
 - OpenID Connect Core 1.0: что добавляется поверх OAuth 2.0 для аутентификации. [https://openid.net/specs/openid-connect-core-1\_0.html](<https://openid.net/specs/openid-connect-core-1_0.html>)
 - RFC 8725, JSON Web Token Best Current Practices: что и почему нужно проверять в токене. [https://www.rfc-editor.org/rfc/rfc8725](<https://www.rfc-editor.org/rfc/rfc8725>)
@@ -708,7 +708,7 @@ ArchOps это внедрение архитектуры в процесс ра�
 - Martin Fowler, Parallel Change: приём «расширить и сузить» для изменений без остановки. [https://martinfowler.com/bliki/ParallelChange.html](<https://martinfowler.com/bliki/ParallelChange.html>)
 - Martin Fowler, Blue Green Deployment. [https://martinfowler.com/bliki/BlueGreenDeployment.html](<https://martinfowler.com/bliki/BlueGreenDeployment.html>)
 - Martin Fowler, Canary Release. [https://martinfowler.com/bliki/CanaryRelease.html](<https://martinfowler.com/bliki/CanaryRelease.html>)
-- Kubernetes, Liveness, Readiness, and Startup Probes: три проверки и их назначение. [https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/](<https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/>)
+- Kubernetes, Liveness, Readiness, and Startup Probes: три проверки и их назначение. [https://kubernetes.io/docs/concepts/workloads/pods/probes/](<https://kubernetes.io/docs/concepts/workloads/pods/probes/>)
 - Kubernetes, Resource Management for Pods and Containers: запросы и пределы. [https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/](<https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/>)
 - Kubernetes, Network Policies: сетевые правила между участниками кластера. [https://kubernetes.io/docs/concepts/services-networking/network-policies/](<https://kubernetes.io/docs/concepts/services-networking/network-policies/>)
 - Helm, документация: чарты, значения, релизы. [https://helm.sh/docs/](<https://helm.sh/docs/>)
