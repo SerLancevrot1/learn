@@ -2,7 +2,7 @@
 
 [Шпаргалка](README.md) · [Теория и вопросы](../../../../../../../docs/theory/java/completable-future.md)
 
-Сначала напиши код по условию и проверь его на указанных примерах. После этого раскрой решение. Короткие фрагменты вставляй в `main`, объявив `throws Exception`. Фрагменты с объявлениями `static` размещай в классе рядом с `main`. Для `assert` включи `-ea` в VM options или перенеси проверки в JUnit 5. Все задания рассчитаны на Java 17.
+Для первых задач достаточно одного класса с методом `main`. Можешь взять каркас целиком или перенести импорты в свой класс. Открой первую задачу, вставь её заготовку и заполни строки с `TODO`. В каждой задаче есть проверка с ожидаемым выводом или результатом. Когда получишь этот результат, раскрой решение и сравни подходы.
 
 ```java
 import java.util.*;
@@ -12,47 +12,93 @@ import java.util.function.*;
 
 import static java.util.concurrent.CompletableFuture.*;
 import static java.util.concurrent.TimeUnit.*;
+
+public class FuturePractice {
+    public static void main(String[] args) throws Exception {
+        // Вставь сюда заготовку из задачи 01, затем заполни TODO.
+    }
+}
 ```
 
+Фрагменты с объявлениями методов, например `static`, добавляй в класс рядом с `main`. Там, где заготовки для `main` уже нет, напиши внутри него вызов метода и повтори шаги из проверки. Условия можно проверять выводом в консоль. В скрытых решениях часто используется `assert`, для него включи `-ea` в VM options или замени его проверками JUnit 5. Все задания рассчитаны на Java 17.
+
 Для проверки порядка используй незавершённые future, которые тест завершает вручную. Для проверок с реальными потоками ограничивай время ожидания и закрывай созданные пулы в `finally`. В коде сервиса оставляй ожидание `get` или `join` вызывающей стороне. После успешного барьера можно читать уже готовые значения через `join`.
+
+[01–09. Основы](#0109-основы) · [10–18. Композиция](#1018-композиция) · [19–27. Ошибки и таймауты](#1927-ошибки-и-таймауты) · [28–36. Потоки и границы](#2836-потоки-и-границы) · [37–45. Сервисные сценарии](#3745-сервисные-сценарии)
 
 ## 01–09. Основы
 
 ### 01. Готовое значение
 
-Создай `CompletableFuture<String>` со значением `"ready"` без запуска задачи. Проверь, что future завершён и `join()` сразу возвращает строку.
+**Что написать.** Заполни одну строку, чтобы `result` уже содержал строку `"ready"`. Здесь ничего не вычисляется в другом потоке. Ищи метод для уже готового значения.
+
+```java
+CompletableFuture<String> result = null; // TODO
+System.out.println(result.isDone());
+System.out.println(result.join());
+```
+
+**Проверка.** Две строки вывода: `true`, затем `ready`.
 
 <details>
 <summary>Решение</summary>
 
 ```java
-var result = completedFuture("ready");
-assert result.isDone();
-assert result.join().equals("ready");
+var result = CompletableFuture.completedFuture("ready");
+System.out.println(result.isDone());
+System.out.println(result.join());
 ```
 
 </details>
 
 ### 02. Завершить вручную
 
-Создай незавершённый future для номера заказа. Попытайся записать сначала `42`, затем `99`. Проверь результаты обеих попыток и прочитай сохранённый номер.
+**Что написать.** Допиши две строки в `main`. В первой передай `42` в метод `complete` у объекта `order`. Во второй передай `99` в тот же метод у того же `order`. Сохрани возвращённые `boolean` в `first` и `second`.
+
+```java
+var order = new CompletableFuture<Integer>();
+System.out.println(order.isDone());
+
+boolean first = false;  // TODO: попытка записать 42
+boolean second = false; // TODO: попытка записать 99
+
+System.out.println(first);
+System.out.println(second);
+System.out.println(order.join());
+```
+
+**Проверка.** Четыре строки вывода: `false`, `true`, `false`, `42`. Первая строка показывает состояние до записи. Следующие две показывают, удалась ли каждая попытка. Последняя показывает, какое число сохранилось.
+
+В предыдущем задании future создавался уже готовым. Здесь `new CompletableFuture<>()` создаёт пустой результат, а значения в него записывает твой код.
 
 <details>
 <summary>Решение</summary>
 
 ```java
 var order = new CompletableFuture<Integer>();
-assert !order.isDone();
+System.out.println(order.isDone());
+
 boolean first = order.complete(42);
 boolean second = order.complete(99);
-assert first && !second && order.join() == 42;
+
+System.out.println(first);
+System.out.println(second);
+System.out.println(order.join());
 ```
 
 </details>
 
 ### 03. Прочитать готовую ошибку
 
-Создай future с `IllegalArgumentException("bad id")`. Напиши код, который проверяет тип исключения из `join()` и из `get()` и сверяет исходную причину в обоих случаях.
+**Что написать.** Создай уже упавший future из подготовленного исключения. Затем дважды прочитай один и тот же future: сначала через `join()`, потом через `get()`. Используй отдельный `try/catch` для каждого чтения и внутри каждого `catch` выведи тип пойманного исключения и сообщение его причины.
+
+```java
+var cause = new IllegalArgumentException("bad id");
+CompletableFuture<Integer> failed = null; // TODO: создать из cause
+// TODO: отдельно вызвать join() и get(); обработать обе ошибки
+```
+
+**Проверка.** Для `join()` получишь `CompletionException` с причиной `bad id`. Для `get()` — `ExecutionException` с той же причиной. Для `get()` оставь у `main` объявление `throws Exception`.
 
 <details>
 <summary>Решение</summary>
@@ -78,7 +124,20 @@ try {
 
 ### 04. Получить значение у исполнителя
 
-Создай однопоточный исполнитель с именем потока `inventory-worker`. В задаче вычисли длину `"inventory"` и добавь к ней имя потока. Ожидается `"9@inventory-worker"`.
+**Что написать.** Заполни строку с `result`. Нужно запустить вычисление на готовом исполнителе `worker`: внутри задачи посчитать длину строки `"inventory"` и присоединить имя текущего потока через `@`.
+
+```java
+var worker = Executors.newSingleThreadExecutor(
+        job -> new Thread(job, "inventory-worker"));
+try {
+    CompletableFuture<String> result = null; // TODO: запустить вычисление на worker
+    System.out.println(result.get(2, TimeUnit.SECONDS));
+} finally {
+    worker.shutdownNow();
+}
+```
+
+**Проверка.** Вывод `9@inventory-worker`. Имя потока получи внутри передаваемой задачи через `Thread.currentThread().getName()`.
 
 <details>
 <summary>Решение</summary>
@@ -99,7 +158,16 @@ try {
 
 ### 05. Выполнить действие без результата
 
-Запусти действие, которое устанавливает флаг `sent`. Объяви возвращаемый future с типом `Void` и проверь, что после завершения флаг равен `true`.
+**Что написать.** Запусти асинхронное действие `sent.set(true)`. Действие только меняет флаг, поэтому его future имеет тип `Void`.
+
+```java
+var sent = new AtomicBoolean(false);
+CompletableFuture<Void> result = null; // TODO: запустить действие
+result.get(2, TimeUnit.SECONDS);
+System.out.println(sent.get());
+```
+
+**Проверка.** После окончания действия выводится `true`. Пока действие не завершилось, читать флаг для проверки рано.
 
 <details>
 <summary>Решение</summary>
@@ -115,7 +183,15 @@ assert sent.get();
 
 ### 06. Преобразовать значение дважды
 
-Из future со строкой `"  java  "` удали пробелы по краям и получи длину отдельным этапом. Ожидается future с числом `4`.
+**Что написать.** Добавь к готовому `source` два последовательных `thenApply`. Первый удаляет пробелы по краям, второй считает длину уже очищенной строки.
+
+```java
+var source = CompletableFuture.completedFuture("  java  ");
+CompletableFuture<Integer> length = null; // TODO: два преобразования
+System.out.println(length.join());
+```
+
+**Проверка.** Вывод `4`. Здесь первый этап возвращает `String`, второй — `Integer`.
 
 <details>
 <summary>Решение</summary>
@@ -131,7 +207,19 @@ assert length.join() == 4;
 
 ### 07. Записать событие после результата
 
-Создай незавершённый future для номера заказа. После успеха добавь в список `"order:7"`, следующим этапом добавь `"done"`. До завершения список пуст, после завершения события стоят именно в этом порядке.
+**Что написать.** Подпишись на `order`. При получении номера добавь в `events` строку вида `order:7`. К результату этой подписки добавь ещё один шаг, который добавляет `done`. Подписки подготовь до вызова `complete`.
+
+```java
+var order = new CompletableFuture<Integer>();
+var events = new ArrayList<String>();
+CompletableFuture<Void> done = null; // TODO: связать два действия
+System.out.println(events);
+order.complete(7);
+done.join();
+System.out.println(events);
+```
+
+**Проверка.** Первая строка `[]`, вторая `[order:7, done]`. Для первого действия нужен номер, для второго достаточно знать, что первое закончилось.
 
 <details>
 <summary>Решение</summary>
@@ -151,7 +239,16 @@ assert events.equals(List.of("order:7", "done"));
 
 ### 08. Взять результат без ожидания
 
-Прочитай значение незавершённого future с запасной строкой `"pending"`. Затем заверши его успешным `null` и прочитай снова. Проверь, что получилось `"pending"`, затем `null`.
+**Что написать.** Прочитай `value` без ожидания и выведи `"pending"`, если он ещё не готов. Затем заверши его успешным значением `null` и повтори ровно то же чтение.
+
+```java
+var value = new CompletableFuture<String>();
+// TODO: вывести результат чтения с запасным значением "pending"
+value.complete(null);
+// TODO: повторить чтение с тем же запасным значением
+```
+
+**Проверка.** Первая строка `pending`, вторая `null`. Подсказка: `getNow` использует запасное значение, пока future открыт.
 
 <details>
 <summary>Решение</summary>
@@ -167,7 +264,19 @@ assert value.isDone() && value.getNow("pending") == null;
 
 ### 09. Пропустить продолжение после ошибки
 
-Подпишись на незавершённый future через `thenApply` и увеличь счётчик внутри функции. Заверши исходный future ошибкой. Проверь, что счётчик остался равен нулю, а зависимый этап завершился с той же причиной.
+**Что написать.** Добавь к `source` преобразование, которое увеличивает `calls` и умножает число на два. После подписки заверши `source` подготовленной ошибкой и проверь состояние `mapped`.
+
+```java
+var source = new CompletableFuture<Integer>();
+var calls = new AtomicInteger();
+var failure = new IllegalStateException("missing");
+CompletableFuture<Integer> mapped = null; // TODO: подписка с преобразованием
+// TODO: завершить source ошибкой
+System.out.println(calls.get());
+System.out.println(mapped.isCompletedExceptionally());
+```
+
+**Проверка.** Вывод `0`, затем `true`. Вызови `mapped.join()` отдельно в `try/catch` и проверь, что причиной ошибки стал объект `failure`.
 
 <details>
 <summary>Решение</summary>
@@ -191,7 +300,20 @@ assert mapped.handle((value, error) -> error.getCause()).join() == failure;
 
 ### 10. Загрузить по ключу из предыдущего этапа
 
-Из `CompletionStage<Integer>` получи ID пользователя, затем вызови `loadName(id)`, возвращающий `CompletionStage<String>`. Убедись, что загрузчик не вызван до получения ID, а итоговый этап ждёт имя. Для ID `7` верни `"Ada"`.
+**Что написать.** На входе два управляемых future: один для ID, второй для имени. Свяжи `id` с загрузчиком `loadName` так, чтобы `result` представлял строку имени.
+
+```java
+var id = new CompletableFuture<Integer>();
+var name = new CompletableFuture<String>();
+var calls = new ArrayList<Integer>();
+Function<Integer, CompletionStage<String>> loadName = userId -> {
+    calls.add(userId);
+    return name;
+};
+CompletableFuture<String> result = null; // TODO: вызвать загрузчик через продолжение
+```
+
+**Проверка.** Сразу после построения цепочки `calls` пуст, `result.isDone()` — `false`. После `id.complete(7)` в `calls` лежит `[7]`, а `result` ещё открыт. После `name.complete("Ada")` `result.join()` даёт `Ada`.
 
 <details>
 <summary>Решение</summary>
@@ -204,19 +326,27 @@ Function<Integer, CompletionStage<String>> loadName = userId -> {
     calls.add(userId);
     return name;
 };
-CompletionStage<String> result = id.thenCompose(loadName);
+CompletableFuture<String> result = id.thenCompose(loadName);
 assert calls.isEmpty();
 id.complete(7);
-assert calls.equals(List.of(7)) && !result.toCompletableFuture().isDone();
+assert calls.equals(List.of(7)) && !result.isDone();
 name.complete("Ada");
-assert result.toCompletableFuture().join().equals("Ada");
+assert result.join().equals("Ada");
 ```
 
 </details>
 
 ### 11. Сложить две независимые цены
 
-Получи стоимость товара и доставки из двух независимых future. При завершении доставки со значением `250` результат ещё недоступен. Когда товар стоит `1200`, итог должен быть `1450` в копейках. Повтори проверку при обратном порядке завершения.
+**Что написать.** Объедини два готовых к подписке, но ещё пустых future `goods` и `shipping` в `total`. Результат — сумма значений в копейках.
+
+```java
+var goods = new CompletableFuture<Integer>();
+var shipping = new CompletableFuture<Integer>();
+CompletableFuture<Integer> total = null; // TODO: объединить goods и shipping
+```
+
+**Проверка.** Вызови `shipping.complete(250)`. Сейчас `total.isDone()` даёт `false`. Затем вызови `goods.complete(1200)` и прочитай `1450`. Повтори с новой парой future в обратном порядке.
 
 <details>
 <summary>Решение</summary>
@@ -243,7 +373,16 @@ for (boolean shippingFirst : List.of(true, false)) {
 
 ### 12. Уведомить после двух успехов
 
-Два future возвращают `"A"` и `"B"`. Когда оба готовы, запиши `"AB"`, затем запиши `"published"` действием, которому не нужны значения. При падении одного входа список должен остаться пустым.
+**Что написать.** Когда готовы обе строки, одним действием положи их конкатенацию в `events`. Вторым действием, которое ждёт окончания первого, добавь `"published"`.
+
+```java
+var first = new CompletableFuture<String>();
+var second = new CompletableFuture<String>();
+var events = new ArrayList<String>();
+CompletableFuture<Void> published = null; // TODO: собрать цепочку действий
+```
+
+**Проверка.** После `second.complete("B")` список пуст. После `first.complete("A")` дождись `published` и получи `[AB, published]`. С новой парой входов заверши `first` ошибкой, а `second` успехом. В этом запуске `published` завершается ошибкой, список пуст.
 
 <details>
 <summary>Решение</summary>
@@ -254,7 +393,7 @@ for (boolean success : List.of(true, false)) {
     var first = new CompletableFuture<String>();
     var second = new CompletableFuture<String>();
     var saved = first.thenAcceptBoth(second, (a, b) -> events.add(a + b));
-    var published = saved.runAfterBoth(second, () -> events.add("published"));
+    var published = saved.thenRun(() -> events.add("published"));
     second.complete("B");
     assert events.isEmpty();
     if (success) {
@@ -268,13 +407,23 @@ for (boolean success : List.of(true, false)) {
 }
 ```
 
-Вторая зависимость в `runAfterBoth` здесь нужна для знакомства с методом. В цепочке `saved` она уже учтена, поэтому достаточно `saved.thenRun(...)`.
+Подписка на завершение `saved` гарантирует, что запись `published` произойдёт после записи `AB`.
 
 </details>
 
 ### 13. Собрать типизированный список
 
-Напиши `sequence` для списка future одного типа. Входы `[a,b,c]` могут завершиться в порядке `c,a,b`, но результат должен идти в исходном порядке. Пустой вход даёт пустой список. При ошибке одного входа итог завершится ошибкой, когда завершатся все входы.
+**Что написать.** Реализуй статический метод рядом с `main`. Он принимает список уже созданных future, ждёт их общего завершения и собирает значения в порядке переданного списка.
+
+```java
+static <T> CompletableFuture<List<T>> sequence(List<CompletableFuture<T>> input) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** Передай `[a, b, c]`. Вызови `c.complete(3)`, затем `a.complete(1)`. Итог ещё открыт. После `b.complete(2)` получи `[1, 2, 3]`. `sequence(List.of())` даёт пустой список. Отдельно заверши `a` ошибкой и убедись, что итог ждёт остальные входы и затем сообщает ошибку.
+
+Подсказка: `allOf` сигнализирует о завершении, список значений собери отдельным продолжением.
 
 <details>
 <summary>Решение</summary>
@@ -293,7 +442,15 @@ static <T> CompletableFuture<List<T>> sequence(List<CompletableFuture<T>> input)
 
 ### 14. Получить первый исход
 
-Передай в общую гонку `CompletableFuture<String>` и `CompletableFuture<Integer>`. Заверши первой ветку с числом `7`, проверь значение и тип. Повтори опыт, завершив первой ветку с ошибкой. В обоих случаях позже заверши оставшуюся ветку.
+**Что написать.** Объедини входы разных типов в один future. Он должен принять результат того входа, который завершится первым, даже если этот результат — ошибка.
+
+```java
+var text = new CompletableFuture<String>();
+var number = new CompletableFuture<Integer>();
+CompletableFuture<Object> winner = null; // TODO: запустить гонку исходов
+```
+
+**Проверка.** После `number.complete(7)` в `winner` лежит объект `Integer` со значением `7`, а `text` всё ещё открыт. С новой парой входов заверши первым `text` через `completeExceptionally`, затем `number` со значением `7`. Итог сохраняет первую ошибку.
 
 <details>
 <summary>Решение</summary>
@@ -320,7 +477,15 @@ assert race.isCompletedExceptionally();
 
 ### 15. Преобразовать ответ быстрого источника
 
-Два источника возвращают строки и в этом задании дают только успех. Верни длину ответа того, кто завершится первым. Для контролируемого порядка `"east"`, затем `"central"` ожидается `4`.
+**Что написать.** Подготовь две незавершённые строки `central` и `east`. Получи `CompletableFuture<Integer> length`, который вычислит длину первого пришедшего ответа. В этой задаче обе строки придут успешно.
+
+```java
+var central = new CompletableFuture<String>();
+var east = new CompletableFuture<String>();
+CompletableFuture<Integer> length = null; // TODO: преобразовать первый ответ
+```
+
+**Проверка.** Вызови `east.complete("east")`. `length.join()` даёт `4`, хотя `central` ещё открыт. Затем вызови `central.complete("central")`: итог остаётся `4`.
 
 <details>
 <summary>Решение</summary>
@@ -341,7 +506,18 @@ assert length.join() == 4;
 
 ### 16. Записать победителя и отметить готовность
 
-Для двух будущих успешных строк сделай две независимые подписки. Первая записывает значение победителя, вторая отмечает готовность без чтения строки. В тесте заверши источники по очереди. Запись победителя и отметка должны появиться по одному разу, их взаимный порядок свободный.
+**Что написать.** Добавь две независимые подписки на пару источников. Первая должна положить первое полученное значение в `saved`. Вторая должна увеличить `count`, ей не нужна строка.
+
+```java
+var first = new CompletableFuture<String>();
+var second = new CompletableFuture<String>();
+var saved = new ArrayList<String>();
+var count = new AtomicInteger();
+CompletableFuture<Void> accepted = null;  // TODO: записать строку
+CompletableFuture<Void> signalled = null; // TODO: увеличить счётчик
+```
+
+**Проверка.** Заверши `second` строкой `"backup"`, затем `first` строкой `"primary"`. После выполнения обеих подписок `saved` равен `[backup]`, `count` равен `1`. Порядок выполнения самих подписок свободный.
 
 <details>
 <summary>Решение</summary>
@@ -363,7 +539,21 @@ assert saved.equals(List.of("backup")) && count.get() == 1;
 
 ### 17. Собрать небольшой граф зависимостей
 
-Свяжи незавершённые загрузки заказа и доставки. Доставка доступна независимо, а цена товара начинается только после получения SKU из заказа. Лог до завершения заказа пуст. Для товара `"book"` за `900` и доставки за `150` ожидается итог `1050`.
+**Что написать.** Собери `total`. Для получения цены товара вызови `loadPrice` после того, как станет известен `sku`. Цена доставки `delivery` приходит отдельно. Сложи оба числа.
+
+```java
+var sku = new CompletableFuture<String>();
+var price = new CompletableFuture<Integer>();
+var delivery = new CompletableFuture<Integer>();
+var requests = new ArrayList<String>();
+Function<String, CompletableFuture<Integer>> loadPrice = product -> {
+    requests.add(product);
+    return price;
+};
+CompletableFuture<Integer> total = null; // TODO: связать три результата
+```
+
+**Проверка.** После `delivery.complete(150)` список `requests` ещё пуст. После `sku.complete("book")` список равен `[book]`, итог ещё открыт. После `price.complete(900)` итог равен `1050`.
 
 <details>
 <summary>Решение</summary>
@@ -373,10 +563,11 @@ var sku = new CompletableFuture<String>();
 var delivery = new CompletableFuture<Integer>();
 var price = new CompletableFuture<Integer>();
 var requests = new ArrayList<String>();
-var total = sku.thenCompose(product -> {
+Function<String, CompletableFuture<Integer>> loadPrice = product -> {
     requests.add(product);
     return price;
-}).thenCombine(delivery, Integer::sum);
+};
+var total = sku.thenCompose(loadPrice).thenCombine(delivery, Integer::sum);
 
 delivery.complete(150);
 assert requests.isEmpty();
@@ -390,7 +581,16 @@ assert total.join() == 1050;
 
 ### 18. Запустить пакет запросов до ожидания
 
-Напиши `fetchMany(ids, fetch)`. Сразу после вызова загрузчик должен получить все ID в порядке входа, даже если ни один ответ ещё не пришёл. Сохрани порядок и повторяющиеся ID. Проверь `[3,1,3]`, где последний ответ приходит первым. В этом задании загрузчик всегда возвращает future.
+**Что написать.** Реализуй метод рядом с `main`. Внутри вызови `fetch` по одному разу на каждый элемент списка, включая одинаковые ключи. Загрузчик сразу отдаёт future. Для сборки используй `sequence` из задачи 13.
+
+```java
+static <K, T> CompletableFuture<List<T>> fetchMany(
+        List<K> ids, Function<K, CompletableFuture<T>> fetch) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** Передай `[3, 1, 3]` и загрузчик, который записывает ключ и выдаёт новый незавершённый future на каждый вызов. Сразу после `fetchMany` лог равен `[3, 1, 3]`. Заверши третий, первый и второй future значениями `"C"`, `"A"` и `"B"` соответственно. Итоговый список должен быть `[A, B, C]`.
 
 <details>
 <summary>Решение</summary>
@@ -410,7 +610,14 @@ static <K, T> CompletableFuture<List<T>> fetchMany(
 
 ### 19. Подставить запасное значение
 
-Ошибка необязательного запроса за рекомендациями должна дать пустой список. Успешный список `["book"]` должен остаться таким же. Напиши общий обработчик и проверь оба исхода.
+**Что написать.** Реализуй функцию, которая берёт ответ сервиса рекомендаций. Если он успешен, верни тот же список. Если он падает, верни успешный пустой список.
+
+```java
+Function<CompletableFuture<List<String>>, CompletableFuture<List<String>>> read =
+        source -> null; // TODO: обработать ошибку source
+```
+
+**Проверка.** `read.apply(completedFuture(List.of("book"))).join()` даёт `[book]`. `read.apply(failedFuture(new IllegalStateException("offline"))).join()` даёт `[]`.
 
 <details>
 <summary>Решение</summary>
@@ -426,7 +633,17 @@ assert read.apply(completedFuture(List.of("book"))).join().equals(List.of("book"
 
 ### 20. Записать метрику, сохранив итог
 
-Подпишись на успех и ошибку. Запиши `"ok"` или `"error"` по одному разу, сохранив успешное значение либо исходную причину. Затем намеренно сломай наблюдателя на успешном входе и проверь, что зависимый этап упал.
+**Что написать.** Заполни обработчик `observe`: он добавляет `"ok"`, если `error == null`, иначе `"error"`. Подключи его к каждому входу через `whenComplete` и сохрани возвращённые этапы для проверки.
+
+```java
+var events = new ArrayList<String>();
+var offline = new IllegalStateException("offline");
+var good = CompletableFuture.completedFuture("Ada");
+var bad = CompletableFuture.<String>failedFuture(offline);
+BiConsumer<String, Throwable> observe = (value, error) -> { /* TODO */ };
+```
+
+**Проверка.** Сначала подпишись на `good`, затем на `bad`. Итоги первого и второго этапов — `Ada` и исходная ошибка `offline`, а `events` равен `[ok, error]`. Затем на `good` добавь отдельное наблюдение, которое бросает `IllegalStateException("metrics unavailable")`. Его зависимый этап должен упасть с этой причиной.
 
 <details>
 <summary>Решение</summary>
@@ -450,7 +667,18 @@ assert broken.isCompletedExceptionally();
 
 ### 21. Превратить оба исхода в ответ
 
-Преобразуй future в строковый статус. Для `"Ada"` получи `"OK:Ada"`, для успешного `null` — `"OK:null"`, для `IllegalArgumentException` — `"ERROR:IllegalArgumentException"`.
+**Что написать.** В одном `handle` преобразуй любой исход входного future в строковый статус. Проверь `error`, чтобы отличить ошибку от успеха с `null`.
+
+```java
+Function<CompletableFuture<String>, CompletableFuture<String>> status =
+        source -> null; // TODO: вычислить статус внутри handle
+```
+
+| Как подать вход | Что вернуть |
+| --- | --- |
+| `completedFuture("Ada")` | `OK:Ada` |
+| `completedFuture(null)` | `OK:null` |
+| `failedFuture(new IllegalArgumentException())` | `ERROR:IllegalArgumentException` |
 
 <details>
 <summary>Решение</summary>
@@ -472,7 +700,16 @@ assert status.apply(failedFuture(new IllegalArgumentException())).join()
 
 ### 22. Вызвать запасной сервис только после ошибки
 
-Основной и запасной сервисы возвращают `CompletionStage<String>`. Если основной успешен, загрузчик резерва не вызывается. При ошибке основного итог ждёт ответ резерва и возвращает его значение либо его ошибку.
+**Что написать.** Реализуй `withBackup`. Параметр `backup` — функция без аргументов. Её вызов запускает запасной запрос и возвращает его этап. Вызывай её только после ошибки `source`.
+
+```java
+static <T> CompletionStage<T> withBackup(
+        CompletionStage<T> source, Supplier<CompletionStage<T>> backup) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** С готовым `source` со значением `"main"` результат равен `main`, вызовов `backup` — `0`. С упавшим `source` вызовов `backup` — `1`. Пока запасной future открыт, итог тоже открыт. Заверши запасной `"reserve"` и прочитай `reserve`. В отдельном запуске проверь, что ошибка запасного передаётся наружу.
 
 <details>
 <summary>Решение</summary>
@@ -490,7 +727,19 @@ static <T> CompletionStage<T> withBackup(
 
 ### 23. Гасить только ожидаемую ошибку
 
-При `TimeoutException` верни `"cached"`. При `IllegalArgumentException` или отмене сохрани исключительный исход. Проверь прямую ошибку и ту же ошибку, обёрнутую одним или несколькими `CompletionException`.
+**Что написать.** Реализуй два метода. `unwrap` снимает обёртки `CompletionException` и `ExecutionException`, пока у них есть причина. `cachedOnTimeout` вызывает `unwrap` при ошибке и подставляет `"cached"` только для `TimeoutException`. Все остальные исходы передаёт дальше.
+
+```java
+static Throwable unwrap(Throwable error) {
+    throw new UnsupportedOperationException("TODO");
+}
+
+static CompletionStage<String> cachedOnTimeout(CompletionStage<String> source) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** Прямой `TimeoutException` и `CompletionException(new TimeoutException())` дают `cached`. Для вложенных обёрток результат тот же. `IllegalArgumentException` и `CancellationException` остаются причинами исключительного завершения. Успех со значением `"fresh"` даёт `fresh`.
 
 <details>
 <summary>Решение</summary>
@@ -517,7 +766,17 @@ static CompletionStage<String> cachedOnTimeout(CompletionStage<String> source) {
 
 ### 24. Собрать все исходы, включая ошибки
 
-Верни список результатов в исходном порядке. Успешный `null` должен отличаться от ошибки. Для `[success("A"), failure(ex), success(null)]` ожидаются три записи со значением или причиной. Проверь также пустой вход и отменённый элемент.
+**Что написать.** Для каждого входного future создай этап, который возвращает одну запись `Outcome<T>` при любом исходе. У успешного результата `error == null`, даже если само значение `null`. Собери записи через `sequence` из задачи 13.
+
+```java
+record Outcome<T>(T value, Throwable error) {}
+
+static <T> CompletableFuture<List<Outcome<T>>> settled(List<CompletableFuture<T>> sources) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** Для `completedFuture("A")`, `failedFuture(ex)` и `completedFuture(null)` получи по порядку `Outcome("A", null)`, `Outcome(null, ex)` и `Outcome(null, null)`. Отмена одного входа даёт запись с `CancellationException`. Пустой вход даёт пустой список.
 
 <details>
 <summary>Решение</summary>
@@ -539,7 +798,16 @@ static <T> CompletableFuture<List<Outcome<T>>> settled(List<CompletableFuture<T>
 
 ### 25. Ограничить только время ожидания
 
-Вызови `get` с нулевым таймаутом на незавершённом future. После `TimeoutException` проверь, что future по-прежнему открыт, затем заверши его числом `7` и прочитай число.
+**Что написать.** Вызови `source.get(0, MILLISECONDS)` внутри `try/catch`. В `catch` для `TimeoutException` выведи `source.isDone()`. После `catch` заверши тот же `source` значением `7`.
+
+```java
+var source = new CompletableFuture<Integer>();
+// TODO: попытаться прочитать результат за 0 мс, обработать TimeoutException
+source.complete(7);
+System.out.println(source.join());
+```
+
+**Проверка.** Вывод `false`, затем `7`. Таймаут здесь относится к одной попытке чтения.
 
 <details>
 <summary>Решение</summary>
@@ -560,7 +828,16 @@ assert completed && source.join() == 7;
 
 ### 26. Завершить сам future по таймауту
 
-На незавершённом future установи `orTimeout`. Проверь идентичность возвращённого объекта, причину завершения и то, что поздний `complete("late")` возвращает `false`. Во втором сценарии выставь таймаут на уже готовый future и проверь сохранение значения.
+**Что написать.** Установи на `source` `orTimeout` на 10 мс и сохрани возвращённый future в `timed`. Сравни ссылки через `==`. Прочитай ошибку с помощью `timed.get(2, SECONDS)` внутри `try/catch` и выведи тип причины из `ExecutionException`.
+
+```java
+var source = new CompletableFuture<String>();
+CompletableFuture<String> timed = null; // TODO: установить таймаут
+// TODO: сравнить timed и source, прочитать причину ошибки
+System.out.println(source.complete("late"));
+```
+
+**Проверка.** Ссылки совпадают (`true`), причина — `TimeoutException`, поздняя запись возвращает `false`. Для сравнения вызови `orTimeout` у `completedFuture("ready")`: `join()` по-прежнему даёт `ready`.
 
 <details>
 <summary>Решение</summary>
@@ -582,7 +859,19 @@ assert completedFuture("ready").orTimeout(0, MILLISECONDS).join().equals("ready"
 
 ### 27. Дать одному клиенту запасной ответ
 
-Два клиента подписаны на общее вычисление. Первый по истечении времени возвращает `"cached"`, второй ждёт исходное значение `"fresh"`. Первому дай отдельный future и проверь, что его таймаут оставляет общее вычисление открытым.
+**Что написать.** `shared` представляет загрузку для двоих клиентов. Передай каждому свою копию. На `impatient` поставь таймаут на 10 мс со значением `"cached"`. `patient` оставь ждать общий результат.
+
+```java
+var shared = new CompletableFuture<String>();
+CompletableFuture<String> impatient = null; // TODO: отдельный таймаут
+CompletableFuture<String> patient = null;   // TODO: дождаться shared
+System.out.println(impatient.get(2, SECONDS));
+System.out.println(shared.isDone());
+shared.complete("fresh");
+System.out.println(patient.join());
+```
+
+**Проверка.** Три строки вывода: `cached`, `false`, `fresh`.
 
 <details>
 <summary>Решение</summary>
@@ -603,7 +892,23 @@ assert patient.join().equals("fresh") && impatient.join().equals("cached");
 
 ### 28. Управлять местом выполнения продолжения
 
-На готовом future запиши имя потока из `thenApply`. Затем на другом готовом future запиши имя из `thenApplyAsync` с явным исполнителем `cpu-worker`. Повтори обычное продолжение на незавершённом future и заверши его отдельным потоком `client-callback`.
+**Что написать.** Построй три короткие цепочки, которые возвращают имя потока, выполнившего продолжение. Одна использует `thenApply` на готовом входе. Вторая использует `thenApplyAsync` на готовом входе с явным `cpu`. Третья использует `thenApply` на открытом входе `pending`.
+
+```java
+var ready = completedFuture(1);
+var pending = new CompletableFuture<Integer>();
+var cpu = Executors.newSingleThreadExecutor(job -> new Thread(job, "cpu-worker"));
+Function<Integer, String> threadName = value -> Thread.currentThread().getName();
+try {
+    // TODO: создай три цепочки и сохрани их отдельно.
+    new Thread(() -> pending.complete(1), "client-callback").start();
+    // TODO: выведи три результата через get(2, SECONDS).
+} finally {
+    cpu.shutdownNow();
+}
+```
+
+**Проверка.** В обычном запуске из `main` результаты идут в порядке `main`, `cpu-worker`, `client-callback`. Третью цепочку зарегистрируй до запуска потока `client-callback`.
 
 <details>
 <summary>Решение</summary>
@@ -632,7 +937,22 @@ try {
 
 ### 29. Убрать ожидание из рабочего потока
 
-На однопоточном исполнителе воспроизведи ситуацию, когда первая задача ждёт через `get` вторую задачу из того же пула. Используй таймаут, чтобы опыт закончился. Перепиши связку так, чтобы она успешно дала `42` на том же исполнителе.
+**Что написать.** Используй один исполнитель с одним рабочим потоком. Сделай две версии расчёта `40 + 2`.
+
+```java
+var worker = Executors.newSingleThreadExecutor();
+try {
+    // TODO: stuck — ожидание второй задачи внутри первой.
+    // TODO: fixed — те же вычисления как два этапа.
+} finally {
+    worker.shutdownNow();
+}
+```
+
+1. Внутри внешнего `supplyAsync` через ещё один `supplyAsync` поставь на тот же исполнитель задачу со значением `42`. Попытку `inner.get(20, MILLISECONDS)` сделай прямо внутри внешней задачи. Заверни проверяемые исключения в `CompletionException`. При `InterruptedException` восстанови флаг прерывания.
+2. Запусти получение `40` на том же исполнителе. Присоедини асинхронный шаг прибавления `2` как продолжение цепочки. Внутри рабочего потока ничего не жди.
+
+**Проверка.** Из `main` прочитай обе версии с таймаутом `2` секунды. Причина ошибки первой версии — `TimeoutException`; версия с продолжением даёт `42`. Используй `unwrap` из задачи 23, чтобы увидеть исходную причину.
 
 <details>
 <summary>Решение</summary>
@@ -668,7 +988,15 @@ try {
 
 ### 30. Вернуть future даже при отклонении запуска
 
-Напиши обёртку `submit` для `supplyAsync`. Успешная задача возвращает значение. Если исполнитель бросает `RejectedExecutionException` при постановке, метод возвращает упавший future с этой причиной. Проверь исполнителем, который всегда отклоняет задачу.
+**Что написать.** Оберни постановку `supplyAsync(operation, executor)` в метод `submit`. Когда `executor.execute` синхронно бросает `RejectedExecutionException`, верни готовый упавший future с этой ошибкой.
+
+```java
+static <T> CompletableFuture<T> submit(Supplier<T> operation, Executor executor) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** `submit(() -> 7, Runnable::run)` возвращает результат `7`. Для проверки отказа возьми `Executor rejecting = job -> { throw new RejectedExecutionException("full"); };`. Сам `submit` должен вернуть объект, из `join()` которого видна причина `RejectedExecutionException`.
 
 <details>
 <summary>Решение</summary>
@@ -689,7 +1017,17 @@ static <T> CompletableFuture<T> submit(Supplier<T> operation, Executor executor)
 
 ### 31. Отменить результат и измерить, что стало с работой
 
-Запусти управляемую задачу. Дождись сигнала, что она уже вошла в рабочий код, вызови `cancel(true)` на её `CompletableFuture` и проверь статус отмены. Затем открой затвор и убедись, что рабочий код завершился без прерывания.
+**Что написать.** Запусти задачу на однопоточном исполнителе. Задача сигналит через `started`, ждёт `release` с таймаутом 5 секунд и записывает в `finished` результат ожидания. При прерывании записывает `false` и восстанавливает флаг прерывания. Снаружи дождись `started` не дольше 2 секунд, вызови `result.cancel(true)` и затем открой `release`.
+
+```java
+var started = new CountDownLatch(1);
+var release = new CountDownLatch(1);
+var finished = new CompletableFuture<Boolean>();
+// TODO: запустить задачу и сохранить её future в result
+// TODO: дождаться started, отменить result, проверить статус и открыть release
+```
+
+**Проверка.** `cancel(true)` даёт `true`, `result.isCancelled()` даёт `true`. Сам рабочий код после открытия `release` записывает `true` в `finished`. Это два разных сигнала. В `finally` открой `release` и останови исполнитель.
 
 <details>
 <summary>Решение</summary>
@@ -729,7 +1067,16 @@ try {
 
 ### 32. Адаптировать API с callback
 
-API принимает `BiConsumer<T, Throwable>`. При успехе передаёт значение, включая допустимый `null`, при ошибке — исключение. Напиши адаптер в `CompletableFuture<T>`. Поддержи callback, выполненный прямо при регистрации, отложенный callback, повторный сигнал и синхронное исключение при регистрации.
+**Что написать.** `register` принимает callback, который ты предоставляешь. Создай future, передай callback в `register.accept(...)` и верни future. Когда позже вызовут callback, заверши future значением, если `error == null`, иначе ошибкой. Обработай `RuntimeException`, если его выбросит сам `register.accept(...)`.
+
+```java
+static <T> CompletableFuture<T> fromCallback(
+        Consumer<BiConsumer<T, Throwable>> register) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** Для `fromCallback(cb -> { cb.accept("A", null); cb.accept("B", null); })` итог — `A`. Для отложенного сценария сохрани `cb` в `AtomicReference`, выйди из `fromCallback`, убедись, что future открыт, и вызови `cb.accept(null, null)`. Теперь future успешно завершён с `null`. Если регистрация бросила исключение, вернувшийся future должен содержать эту ошибку.
 
 <details>
 <summary>Решение</summary>
@@ -759,7 +1106,20 @@ static <T> CompletableFuture<T> fromCallback(
 
 ### 33. Защитить исходный future от изменения
 
-Верни наружу `CompletionStage<String>` внутреннего результата. Получатель должен уметь добавить продолжение, но завершение future, полученного через `toCompletableFuture()`, не должно менять исходник. Сравни с простым возвратом того же объекта под типом `CompletionStage`.
+**Что написать.** Предоставь внешнему коду представление `exposed`. Вызывающий получает из него `CompletableFuture` и может записать в этот объект свой результат. Связанный с сервером `source` должен остаться открытым.
+
+```java
+var source = new CompletableFuture<String>();
+CompletionStage<String> exposed = null; // TODO: безопасное представление
+var length = exposed.thenApply(String::length);
+var client = exposed.toCompletableFuture();
+client.complete("fake");
+System.out.println(source.isDone());
+source.complete("server");
+System.out.println(length.toCompletableFuture().join());
+```
+
+**Проверка.** Вывод `false`, затем `6`. Для сравнения повтори с `exposed = source` на новом исходном future. Теперь строка `fake` попадает и в `source`.
 
 <details>
 <summary>Решение</summary>
@@ -784,7 +1144,20 @@ assert unprotected.join().equals("fake");
 
 ### 34. Отложить отправку работы исполнителю
 
-Поставь задачу в `delayedExecutor` с задержкой `25` миллисекунд и базовым исполнителем `retry-worker`. Проверь имя потока из самой задачи. Ограничь ожидание результата снаружи, а разницу в миллисекундах оставь за пределами проверок.
+**Что написать.** Заполни `delayed`: он должен передать работу исполнителю `worker` после задержки в 25 мс. Самой задаче поручено узнать имя текущего потока.
+
+```java
+var worker = Executors.newSingleThreadExecutor(job -> new Thread(job, "retry-worker"));
+try {
+    Executor delayed = null; // TODO: подготовить исполнителя с задержкой
+    var result = supplyAsync(() -> Thread.currentThread().getName(), delayed);
+    System.out.println(result.get(2, SECONDS));
+} finally {
+    worker.shutdownNow();
+}
+```
+
+**Проверка.** Вывод `retry-worker`. Точную длительность задержки в миллисекундах сравнивать не нужно.
 
 <details>
 <summary>Решение</summary>
@@ -806,7 +1179,15 @@ try {
 
 ### 35. Перенести контекст и очистить рабочий поток
 
-В вызывающем потоке установи `ThreadLocal<String>` с ID запроса. В рабочем потоке прочитай его через обёртку над исполнителем, затем выполни на том же потоке обычную задачу и проверь, что ID не утёк. Если до выполнения в рабочем потоке было своё значение, обёртка должна его восстановить. Для этой задачи `null` означает отсутствие контекста.
+**Что написать.** Реализуй обёртку над `delegate`. При отправке задачи запомни значение `context` вызывающего потока. В обёрнутой задаче сначала запомни предыдущее значение рабочего потока, установи значение вызывающего, выполни задачу и восстанови прежнее состояние в `finally`. Значение `null` означает отсутствие контекста.
+
+```java
+static Executor withContext(Executor delegate, ThreadLocal<String> context) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** В `main` установи `r1`. На одном и том же однопоточном исполнителе выполни `supplyAsync(context::get, withContext(worker, context))` и обычный `supplyAsync(context::get, worker)`. Первый результат — `r1`, второй — `null`. Теперь обычной задачей запиши `old` в рабочий поток и повтори оба вызова. Результаты — `r1`, затем `old`.
 
 <details>
 <summary>Решение</summary>
@@ -842,7 +1223,16 @@ static Executor withContext(Executor delegate, ThreadLocal<String> context) {
 
 ### 36. Написать детерминированный тест цепочки
 
-Сделай исполнитель, который складывает задания в очередь, а тест сам запускает их по одному. Свяжи незавершённый вход со стадией `thenApplyAsync(x → x + 1)`. Проверь пустую очередь до завершения входа, одну работу после завершения и результат `42` после ручного запуска. Повтори для ошибки на входе, при которой задач в очереди не будет.
+**Что написать.** Используй `manual` как исполнитель для преобразования `value -> value + 1`. Этот исполнитель складывает команды в очередь, а ты вручную запускаешь их из `main`.
+
+```java
+var jobs = new ArrayDeque<Runnable>();
+Executor manual = jobs::addLast;
+var input = new CompletableFuture<Integer>();
+CompletableFuture<Integer> result = null; // TODO: добавить продолжение на manual
+```
+
+**Проверка.** Сразу после построения цепочки задач в очереди `0`. После `input.complete(41)` задач `1`, а результат ещё не готов. Вызови `jobs.removeFirst().run()`: получи `42`, очередь снова пуста. С новым входом, который завершается ошибкой, задач в очереди всё время `0`, итог завершается ошибкой.
 
 <details>
 <summary>Решение</summary>
@@ -872,7 +1262,15 @@ assert skipped.isCompletedExceptionally() && jobs.isEmpty();
 
 ### 37. Вернуть первый успешный ответ
 
-Напиши `firstSuccess` для списка future одного типа. Ошибка быстрой ветки не мешает медленной победить. При полном отказе сохрани все причины в исходном порядке. Определи ошибку для пустого списка. Проверь успешный `null`, две ошибки в обратном порядке и почти одновременные завершения.
+**Что написать.** Реализуй `firstSuccess`. Подпишись на каждый вход. Первый успех завершает итог, даже если его значение `null`. При ошибке запомни причину. Если упали все входы, заверши итог с `IllegalStateException` и добавь причины в `getSuppressed()` в порядке входного списка. Пустой список даёт `IllegalArgumentException`.
+
+```java
+static <T> CompletionStage<T> firstSuccess(List<CompletableFuture<T>> input) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** Для `[a, b]` заверши `a` ошибкой. Итог ещё ждёт `b`. Заверши `b` значением `"backup"` и прочитай `backup`. Повтори с `null` вместо строки. Для двух ошибок заверши сначала `b`, затем `a`. Массив причин всё равно должен идти в порядке `[ошибка a, ошибка b]`. После этого повтори гонку завершений в двух потоках и проверь, что наружу пришёл один исход.
 
 <details>
 <summary>Решение</summary>
@@ -914,7 +1312,15 @@ static <T> CompletionStage<T> firstSuccess(List<CompletableFuture<T>> input) {
 
 ### 38. Вернуть ошибку, пока вторая ветка ещё работает
 
-Напиши `failFastAll`, который ждёт все успехи, но завершится сразу после первой ошибки. Незавершённые входы при этом не меняются. Проверь раннюю ошибку, общий успех и пустой список.
+**Что написать.** Реализуй `failFastAll`. Общий успех возможен только после завершения всех входов. Одного упавшего входа достаточно для немедленной ошибки результата. Сами входные future остаются под управлением вызывающего.
+
+```java
+static CompletionStage<Void> failFastAll(List<CompletableFuture<?>> input) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** Для `[a, b]` урони `a` и оставь `b` открытым. Результат уже завершён ошибкой, `b.isDone()` — `false`. Для новой пары завершай оба входа успешно: итог появляется только после второго и содержит `null`. Для пустого списка итог сразу содержит `null`.
 
 <details>
 <summary>Решение</summary>
@@ -941,7 +1347,23 @@ static CompletionStage<Void> failFastAll(List<CompletableFuture<?>> input) {
 
 ### 39. Объединить одновременные запросы с одним ключом
 
-Напиши загрузчик, который запускает один внешний вызов для одновременных запросов одного ключа. Разные ключи загружаются независимо. После успеха или ошибки следующий запрос начинает новую загрузку. Проверь готовый результат от загрузчика, синхронное исключение и таймаут только у одного подписчика.
+**Что написать.** Заполни `load`. При первом вызове с ключом начни загрузку через `fetch.apply(key)`. Пока она идёт, отдавай подписки на то же вычисление. После завершения освободи ключ. Если сам `fetch.apply(key)` бросил исключение, верни его через этап и тоже освободи ключ.
+
+```java
+static final class SharedLoads<K, T> {
+    private final Function<K, CompletionStage<T>> fetch;
+
+    SharedLoads(Function<K, CompletionStage<T>> fetch) {
+        this.fetch = fetch;
+    }
+
+    CompletionStage<T> load(K key) {
+        throw new UnsupportedOperationException("TODO");
+    }
+}
+```
+
+**Проверка.** Сделай подставной `fetch` со счётчиком и незавершёнными future. Запросы `load("A")`, `load("A")`, `load("B")` дают два внешних вызова. Перед завершением `A` установи `orTimeout` через `toCompletableFuture()` у первого подписчика. Второй всё ещё ждёт и получает результат `A`. Следующий `load("A")` начинает новую загрузку. Повтори для готового ответа от `fetch`, исключения при запуске и исключительного завершения его этапа.
 
 <details>
 <summary>Решение</summary>
@@ -989,7 +1411,17 @@ static final class SharedLoads<K, T> {
 
 ### 40. Повторить только временную ошибку
 
-Напиши повтор асинхронного запроса с максимум тремя попытками, включая первую. Повторяй только ошибки, которые принимает предикат. Перед повтором жди асинхронный сигнал задержки. Проверь успех со второй попытки, немедленный отказ при постоянной ошибке, третью ошибку как финальную и ошибку самого этапа задержки.
+**Что написать.** `request.get()` начинает одну попытку. Если она падает и `retryable` принимает её причину, вызови `pause.get()` и дождись успеха этого этапа. Затем начни новую попытку. Всего разрешено три попытки, включая первую. Если `pause` падает, эта ошибка становится итогом.
+
+```java
+static <T> CompletionStage<T> retry(
+        Supplier<? extends CompletionStage<T>> request,
+        Predicate<Throwable> retryable, Supplier<CompletionStage<Void>> pause) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** Первая попытка сразу падает временной ошибкой, `pause` возвращает открытый `gate`. Пока `gate` открыт, вызовов `request` ровно `1`. После `gate.complete(null)` второй вызов даёт `42`. Отдельно проверь постоянную ошибку (одна попытка), три временные ошибки (итог — третья) и упавший `pause` (второй попытки нет).
 
 <details>
 <summary>Решение</summary>
@@ -1021,7 +1453,16 @@ static <T> CompletionStage<T> attempt(
 
 ### 41. Ограничить активные обращения
 
-Напиши обёртку с общим лимитом `2` для внешней зависимости. Третий одновременный вызов получает ошибку перегрузки сразу. Слот возвращается после завершения внешнего вызова с любым исходом, включая синхронный сбой запуска. Здесь future клиента означает, что фактическая операция завершилась. Клиентский таймаут на собственной копии слот не освобождает.
+**Что написать.** Попробуй без ожидания занять одно разрешение из `permits`. Если разрешений нет, верни этап с `RejectedExecutionException` и оставь `externalCall` невызванным. Иначе вызови `externalCall.get()` и освободи разрешение после завершения его этапа. Синхронный сбой запуска тоже освобождает разрешение.
+
+```java
+static <T> CompletionStage<T> tryCall(
+        Semaphore permits, Supplier<? extends CompletionStage<T>> externalCall) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** Передай один `Semaphore(2)` в три вызова. Оставь первые два внешних future открытыми. Третий получает ошибку, а до его поставщика дело не доходит. Поставь локальный таймаут на копию первого результата, полученную через `toCompletableFuture()`. Новый вызов всё ещё получает ошибку. Заверши первый внешний future, затем проверь, что следующий вызов принят.
 
 <details>
 <summary>Решение</summary>
@@ -1044,7 +1485,16 @@ static <T> CompletionStage<T> tryCall(
 
 ### 42. Передать оставшееся время зависимой операции
 
-В начале запроса есть монотонная отметка и бюджет `100` мс. Первая операция получает почти весь бюджет, а вторая стартует только после первой и получает остаток. С подставным временем проверь `100` мс и затем `30` мс. При истёкшем бюджете загрузчик вообще не вызывается. В этой задаче каждая зависимость сама соблюдает переданный ей таймаут.
+**Что написать.** Реализуй `callBefore`. Вычти текущее время `now.getAsLong()` из `deadlineNanos`. Если остаток положительный, передай его в `call.apply(...)`. При нуле или отрицательном остатке верни этап с `TimeoutException`, оставив `call` невызванным.
+
+```java
+static <T> CompletionStage<T> callBefore(
+        long deadlineNanos, LongSupplier now, LongFunction<CompletionStage<T>> call) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** Возьми `AtomicLong now = new AtomicLong()` и один дедлайн `MILLISECONDS.toNanos(100)`. Первый вызов передаёт `100` мс и возвращает открытый future. В его `thenCompose` ещё раз вызови `callBefore` с тем же дедлайном. Перед завершением первого future установи `now` в `70` мс: второй вызов получает `30` мс. С новой цепочкой установи `now` в `100` мс: второй клиент не запускается.
 
 <details>
 <summary>Решение</summary>
@@ -1066,7 +1516,16 @@ static <T> CompletionStage<T> callBefore(
 
 ### 43. Обработать большой список небольшими волнами
 
-Напиши метод, который выдаёт не больше `width` запросов одновременно. Для этой задачи запускай следующую волну после завершения всех элементов предыдущей. Собери по одному исходу на вход, сохрани порядок и продолжай после отдельных ошибок. Проверь `[A,B,C,D,E]` при ширине `2`, пустой вход и ширину `0`.
+**Что написать.** Раздели вход на последовательные группы по `width`. Запусти все запросы одной группы. Чтобы начать следующую, дождись любого исхода каждого запроса предыдущей. Собери записи в исходном порядке. Скопируй в этот же класс тип `Outcome` и метод `settled` из задачи 24, а также `sequence` из задачи 13, который нужен для `settled`.
+
+```java
+static <K, T> CompletionStage<List<Outcome<T>>> fetchInWaves(
+        List<K> input, int width, Function<K, CompletionStage<T>> fetch) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** Для `[A, B, C, D, E]` при `width == 2` первым делом стартуют `A` и `B`. Урони `B`: новые запросы пока не стартуют. Заверши `A`: запускаются `C` и `D`. После их завершения стартует `E`. После `E` получаются пять исходов по входному порядку, среди них ошибка `B`. Пустой список даёт пустой результат, ширина `0` — `IllegalArgumentException`.
 
 <details>
 <summary>Решение</summary>
@@ -1103,7 +1562,17 @@ static <K, T> CompletionStage<List<Outcome<T>>> fetchInWaves(
 
 ### 44. Дать владельцу способ остановить работу
 
-Адаптируй `Callable<T>` к паре из `CompletionStage<T>` и явной функции отмены. Используй исполнитель и задачу, которая реагирует на interrupt. Проверь нормальный результат, исключение, отклонение запуска и отмену до старта. Для уже запущенной задачи покажи отдельным сигналом, что она увидела прерывание.
+**Что написать.** Реализуй `start`. Передай `operation` исполнителю и верни `Running`. `result()` сообщает значение или причину ошибки. `cancel().getAsBoolean()` пытается отменить работу и возвращает, удалась ли попытка. Для уже работающего `Callable` функция отмены должна послать interrupt. Подсказка: используй `FutureTask`, его `done()` и `cancel(true)`.
+
+```java
+record Running<T>(CompletionStage<T> result, BooleanSupplier cancel) {}
+
+static <T> Running<T> start(Executor executor, Callable<T> operation) {
+    throw new UnsupportedOperationException("TODO");
+}
+```
+
+**Проверка.** С `Runnable::run` результат `() -> 9` равен `9`, исключение из `Callable` приходит как причина ошибки. Отклоняющий исполнитель из задачи 30 даёт `RejectedExecutionException`. С ручным исполнителем из задачи 36 вызови `cancel` до извлечения задачи из очереди, затем выполни её: тело `Callable` не сработает. Для запущенного `Callable` используй затворы из задачи 31 и проверь отдельным сигналом, что работа получила `InterruptedException`.
 
 <details>
 <summary>Решение</summary>
@@ -1144,7 +1613,45 @@ static <T> Running<T> start(Executor executor, Callable<T> operation) {
 
 ### 45. Итоговый проект. Собрать предложение для карточки товара
 
-Напиши сервис с методом `CompletionStage<Offer> quote(String sku)`. Дай ему четыре подставных асинхронных клиента: каталог, цены и две реплики остатков. Все клиенты быстро возвращают управление, а тест сам завершает их future. Деньги храни в копейках. Успешные ответы клиентов содержат значения. `Offer` содержит название, цену, `OptionalInt` с остатком и предупреждение, если данные об остатке отсутствуют. Нулевой остаток считается успешным ответом.
+**Что написать.** Создай класс `OfferService` с методом `CompletionStage<Offer> quote(String sku)`. Метод запускает подставные клиенты и возвращает future карточки. В тесте каждый клиент записывает аргументы и сразу возвращает незавершённый future. Ты сам завершаешь эти future и двигаешь часы. Реальная сеть для задачи не нужна.
+
+**С чего начать.** Вынеси эти типы в тестовый класс или рядом с `OfferService`. Обе реплики имеют тип `StockClient`, но сервис получает два отдельных экземпляра. У `StockCall` ответ и освобождение ресурса проверяются отдельно.
+
+```java
+record Product(long id, String name) {}
+record Offer(String name, long priceInKopecks, OptionalInt stock,
+             Optional<StockWarning> warning) {}
+enum StockWarning { STOCK_UNAVAILABLE, STOCK_TIMEOUT }
+
+record StockCall(CompletionStage<Integer> answer, CompletionStage<Void> ended) {}
+
+interface CatalogClient {
+    CompletionStage<Product> find(String sku, long remainingNanos);
+}
+
+interface PriceClient {
+    CompletionStage<Long> load(long productId, long remainingNanos);
+}
+
+interface StockClient {
+    StockCall load(String sku, long remainingNanos);
+}
+
+interface Scheduler {
+    // Возвращает действие для отмены запланированной задачи.
+    Runnable schedule(long delayNanos, Runnable task);
+}
+```
+
+**Первый прогон.** Вызови `quote("book")`. Сразу после вызова каталог и обе реплики получили `"book"`, цена ещё не запрошена. Заверши каталог через `new Product(7, "Java")`: загрузчик цены получает ID `7`. Заверши цену числом `149_000`, а одну реплику числом `3`. Итог должен быть `Offer("Java", 149_000, OptionalInt.of(3), Optional.empty())`.
+
+**Порядок работы.** На каждом шаге добавляй проверки и сохраняй рабочими предыдущие.
+
+1. Собери граф для первого прогона и проверь ошибку каталога.
+2. Добавь выбор первой успешной реплики и запасной ответ, когда обе упали.
+3. Введи общий дедлайн и подставное время. Проверь отдельно, что меняется при отсутствии цены и при отсутствии только остатков.
+4. Добавь один повтор цены и проверь, что прошедший дедлайн блокирует его запуск.
+5. Добавь общий лимит реплик, освобождение по `ended`, очистку запланированных задач и одно итоговое событие.
 
 #### Контракт
 
