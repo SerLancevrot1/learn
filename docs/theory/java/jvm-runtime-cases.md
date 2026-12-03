@@ -40,6 +40,50 @@
 
 Сними профиль для одной категории трафика, например `POST /checkout` с одинаковым размером корзины. Измени один параметр, например executor маппинга. Повтори профилирование с тем же лимитом CPU и похожим распределением входов. Если CPU упал, а p99 нет, улучшение могло снять не критическое место. **Признак успеха и порог отката задаются до прогона:** не ухудшить p99 и ошибки на checkout, не превысить бюджет памяти и не увеличить число недоставленных операций при остановке. Для расследования отдельно зафиксируй версию образа и конфигурацию записи.
 
+## Практикум JFR: два стека, одна причина
+
+Trace checkout показывает 170 мс задержки перед выдачей ответа. *Что именно ждать в записи?* Проиграй искусственный случай: основной поток держит монитор и ждёт 150 мс, worker вынужден ждать входа. На одинаковом временном отрезке появятся два разных наблюдения: `jdk.ThreadSleep` у основного и `jdk.JavaMonitorEnter` у worker. На приложении аналогично делай связку **время запроса → ожидание → владелец → независимая метрика**, а не сравнение двух средних по разным интервалам.
+
+Сохрани исходник в отдельной временной папке как `CheckoutWaitProbe.java`:
+
+```java
+class CheckoutWaitProbe {
+    public static void main(String[] args) throws Exception {
+        Object monitor = new Object();
+        Thread worker = new Thread(() -> {
+            synchronized (monitor) {
+                System.out.println("worker acquired monitor");
+            }
+        }, "checkout-wait-probe");
+        synchronized (monitor) {
+            worker.start();
+            long start = System.nanoTime();
+            while (worker.getState() != Thread.State.BLOCKED) {
+                if (System.nanoTime() - start > 2_000_000_000L) {
+                    throw new IllegalStateException("worker did not contend");
+                }
+                Thread.sleep(1);
+            }
+            Thread.sleep(150);
+        }
+        worker.join(2_000);
+        if (worker.isAlive()) throw new IllegalStateException("worker did not finish");
+    }
+}
+```
+
+Запусти из этой папки в PowerShell с JDK 17 или 21 в `JAVA_HOME`:
+
+```powershell
+$java = Join-Path $env:JAVA_HOME 'bin\java.exe'
+$jfr = Join-Path $env:JAVA_HOME 'bin\jfr.exe'
+& $java '-XX:StartFlightRecording=filename=checkout-wait.jfr,settings=profile,dumponexit=true' CheckoutWaitProbe.java
+& $jfr summary checkout-wait.jfr
+& $jfr print --events 'jdk.JavaMonitorEnter,jdk.ThreadSleep' checkout-wait.jfr
+```
+
+Найди `jdk.JavaMonitorEnter` с потоком `checkout-wait-probe` и владельцем `main`; затем `jdk.ThreadSleep` от main с `CheckoutWaitProbe.main` в стеке. Из отдельной записи нельзя вывести, что всё оставшееся время расходуется на CPU. Пробу «сократить блокировку» проведи, переместив длинный sleep за пределы `synchronized`: worker должен выйти раньше и долгого JavaMonitorEnter для него не будет; для этого варианта убери проверку ожидания `BLOCKED`, иначе тест ожидает уже устранённый симптом. Сравни не точную длину, а механизм. Для production заранее согласуй профиль, объём, срок хранения и доступ к JFR. [JDK 17: команда jfr](https://docs.oracle.com/en/java/javase/17/docs/specs/man/jfr.html).
+
 ## Самопроверка
 
 1. Как разложишь случай с одним JAR, двумя loader и падающим cast? Какой именно тест добавишь на артефакт сборки?

@@ -442,6 +442,33 @@ WHERE n.nspname = 'public' AND c.relname = 'orders_history_idx';
 
 **Контрольная точка:** ошибиться можно в трёх разных местах — индекс не построился, построился, но запрос не использует его, либо использует, но общее SLO ухудшилось из-за записи. Для каждого назови свой сигнал, обратимый шаг и проверку результата. [CREATE INDEX](https://www.postgresql.org/docs/17/sql-createindex.html) · [Прогресс сканирования и ожиданий](https://www.postgresql.org/docs/17/progress-reporting.html#CREATE-INDEX-PROGRESS-REPORTING) · [pg_index](https://www.postgresql.org/docs/17/catalog-pg-index.html).
 
+### 3.9. План ошибся раньше, чем понадобился индекс
+
+Отчёт ищет оплаченные заказы мерчанта. Оценка говорит «мало строк», фактически их тысячи, и внутренний узел Nested Loop выполняется слишком много раз. *Достаточно ли добавить индекс к внутренней таблице?* Он сделает проход дешевле, но не поправит причину, если фильтры по внешней таблице связаны, а оценка посчитала их независимыми.
+
+В учебном PostgreSQL выполни в одной сессии:
+
+```sql
+CREATE TEMP TABLE learn_correlated AS
+SELECT i, i % 10 AS merchant_bucket, i % 10 AS status_bucket
+FROM generate_series(1, 100000) AS g(i);
+ANALYZE learn_correlated;
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM learn_correlated WHERE merchant_bucket = 1 AND status_bucket = 1;
+
+CREATE STATISTICS learn_correlated_mcv (mcv)
+ON merchant_bucket, status_bucket FROM learn_correlated;
+ANALYZE learn_correlated;
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM learn_correlated WHERE merchant_bucket = 1 AND status_bucket = 1;
+```
+
+В обеих выборках **10 000 реальных строк**; до расширенной статистики приблизительная оценка ~1 000 объясняется произведением из двух примерно десятипроцентных фильтров. Сравни оценку после `ANALYZE`, а не требуй смены Scan: на простой таблице она может быть прежней. Затем измени `status_bucket = 2`; какой результат ожидаешь и почему? Статистика не запрещает такие записи и не является ограничением.
+
+Статистика `mcv` описывает частые комбинации, `dependencies` полезна для зависимых условий (с оговорками по предикатам), `ndistinct` помогает оценивать число групп. PostgreSQL 17 не использует extended statistics для оценки селективности **межтабличных JOIN**. Не создавай статистику на всех парах. Выбери первый узел с промахом, подтверди распределение, убедись, что `ANALYZE` поддерживает его при росте таблицы, и сравни несколько значений параметров. [Многомерная статистика и примеры](https://www.postgresql.org/docs/17/multivariate-statistics-examples.html) · [CREATE STATISTICS](https://www.postgresql.org/docs/17/sql-createstatistics.html).
+
+**Вопрос Tech Lead:** *что делать, если оценки исправились, но пользовательская задержка нет?* Сравни фактическое чтение, циклы, ожидание блокировок и JDBC отдельно. Изменение метаданных ценно только если оно уменьшает наблюдаемую работу или позволяет стабильно выбирать лучший план на значимых запросах. Не проверяй гипотезу глобальным запретом Nested Loop.
+
 #### Чек-лист чтения плана
 
 - [ ] Какой тип сканирования: `Seq Scan`, `Index Scan`, `Index Only Scan`, `Bitmap Heap Scan`?

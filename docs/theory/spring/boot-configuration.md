@@ -101,6 +101,22 @@ record PricingProperties(@NotNull URI baseUrl, @NotNull Duration timeout) {
 
 **Какой экран нужен оператору?** `conditions` объясняет, почему сработало условие; `env` помогает определить источник настройки; `configprops` показывает результат binding. Endpoint надо отдельно сделать доступным выбранному каналу и защитить доступ. По умолчанию HTTP-выдача ограничена, а значения чувствительных диагностических endpoints скрываются. Не открывай весь Actuator ради одного свойства.
 
+### Почему прогрев ускорил первый запрос, но задержал весь rollout
+
+После добавления 12-секундного прогрева первый ответ стал быстрее, зато HPA и rolling update медленно вводят новые pod. *Как узнать, где ушло время?* Отметь три точки: начало процесса, появление готовности, первый успешный запрос под сопоставимой нагрузкой. Не смешивай cold start новой реплики с p95 уже прогретых.
+
+Для локальной диагностики добавь `BufferingApplicationStartup` приложению до `run()`:
+
+```java
+SpringApplication app = new SpringApplication(Application.class);
+app.setApplicationStartup(new BufferingApplicationStartup(2048));
+app.run(args);
+```
+
+Класс находится в `org.springframework.boot.context.metrics.buffering`. Если уже подключён Actuator и endpoint настроен, read-only snapshot через GET `/actuator/startup` даст шаги запуска. Не включай публичную выдачу служебных данных ради замера. `FlightRecorderApplicationStartup` из Spring полезен, если нужно сопоставить шаги и JVM-события в JFR. Шаги вложены: суммирование дочернего и родительского времени считает одну работу дважды.
+
+**Выбор:** обязательный небольшой прогрев синхронизируй с readiness; тяжёлый необязательный прогрев вынеси из обязательного запуска с собственным budget и режимом деградации. Перед включением compare cold-start p95, ready capacity во время rollout, p95 первых запросов и нагрузку на общую БД при одновременном запуске. **Ответ на интервью:** «Быстрый HTTP после прогрева не доказывает масштабируемый startup; сравню мощность до и после входа реплик и не превращу необязательную работу в условие готовности». [Boot 3.4: startup steps](https://docs.spring.io/spring-boot/3.4/reference/features/spring-application.html) · [Actuator startup API](https://docs.spring.io/spring-boot/3.4/api/rest/actuator/startup.html)
+
 ## Самопроверка
 
 <details>

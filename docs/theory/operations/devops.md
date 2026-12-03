@@ -119,63 +119,49 @@ Checkout работает у разработчика, но после пере�
 
 ### 2.2. Слои и кеш сборки
 
-`[ ]` **Короткий ответ:** каждая инструкция `RUN`, `COPY`, `ADD` создаёт слой. При пересборке Docker переиспользует слои из кеша до первой изменившейся инструкции; всё после неё пересобирается. Поэтому редко меняющееся (зависимости) копируют раньше часто меняющегося (исходный код).
+Правка контроллера заставила CI снова скачивать Maven-зависимости. *Какой вход изменился раньше дорогого шага?* `COPY . .` делает весь контекст входом для последующего `RUN`. Раздели редко меняющиеся `pom.xml` и wrapper от исходников; для multi-module включи POM модулей, активные profiles и зависимые файлы до прогрева соответствующих зависимостей.
 
-```dockerfile
-# Плохо: любое изменение кода сбрасывает кеш зависимостей
-COPY . .
-RUN ./mvnw package
+| Повторная сборка | Что проверить |
+| --- | --- |
+| Только код checkout изменён | Контекст ограничен `.dockerignore`; дорогой шаг загрузки Maven переиспользован |
+| Изменился POM или версия базы | Соответствующая стадия пересобрана, в итоговом образе ожидаемая версия |
+| Обновился секрет репозитория | Значение secret mount не меняет ключ build cache; если результат шага зависит от него, обнови отдельную несекретную версию/причину пересборки |
+| Контролируемая холодная сборка | Артефакт доступен и без кеша, проверка воспроизводима; registry и CPU учитываются отдельно |
 
-# Хорошо: зависимости кешируются, пока не изменился pom.xml
-COPY pom.xml .
-RUN ./mvnw dependency:go-offline
-COPY src ./src
-RUN ./mvnw package -DskipTests
-```
-
-Удаление файла в следующем слое не уменьшает образ и **не убирает секрет**: он остаётся в предыдущем слое и извлекается через `docker history` или распаковку образа. Секреты на этапе сборки передают через `RUN --mount=type=secret`.
+Секреты в build передавай через предусмотренный secret mount, не через Dockerfile `ARG`/`ENV` и не помещая в производные файлы. Удаление позже не переписывает предыдущий слой. Кэш экономит время, но не гарантирует свежие зависимости; обновляй выбранные входы отдельно и проверяй их. [Docker: ключи кеша](https://docs.docker.com/build/cache/invalidation/) · [Docker: build secrets](https://docs.docker.com/build/building/secrets/).
 
 ### 2.3. Образ для Spring Boot
 
-`[ ]` **Короткий ответ:** multi-stage сборка: в первой стадии — JDK и Maven для компиляции, в финальной — только JRE и результат. Образ меньше, в нём нет компилятора и исходников, меньше поверхность атаки. Плюс: не-root пользователь, фиксированная версия базового образа, exec-форма запуска.
+CI уже проверил repackaged jar на Spring Boot 3.4. Из этого же jar сделай runtime-образ. Разделение на слои позволяет повторно использовать неизменные зависимости на CI и при pull; **не выбирай JRE по одному размеру image** — важны поддерживаемый JDK, базовая ОС и требования диагностики.
 
 ```dockerfile
-# Стадия сборки
-FROM eclipse-temurin:25-jdk AS build
-WORKDIR /src
-COPY .mvn .mvn
-COPY mvnw pom.xml ./
-RUN ./mvnw -q dependency:go-offline
-COPY src ./src
-RUN ./mvnw -q package -DskipTests \
- && java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination /extracted
+# Укажи точный путь к единственному исполняемому Spring Boot jar из проверенной сборки.
+FROM eclipse-temurin:21-jre-jammy AS extract
+WORKDIR /work
+ARG JAR_FILE
+COPY ${JAR_FILE} application.jar
+RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
-# Финальная стадия
-FROM eclipse-temurin:25-jre
+FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
-RUN useradd --system --uid 10001 app
-# Слои от редко к часто меняющимся: зависимости, загрузчик, snapshot-зависимости, код
-COPY --from=build /extracted/dependencies/ ./
-COPY --from=build /extracted/spring-boot-loader/ ./
-COPY --from=build /extracted/snapshot-dependencies/ ./
-COPY --from=build /extracted/application/ ./
-USER 10001
+COPY --from=extract /work/extracted/dependencies/ ./
+COPY --from=extract /work/extracted/spring-boot-loader/ ./
+COPY --from=extract /work/extracted/snapshot-dependencies/ ./
+COPY --from=extract /work/extracted/application/ ./
+USER 10001:10001
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.launch.JarLauncher"]
+ENTRYPOINT ["java", "-jar", "application.jar"]
 ```
 
-<details>
-<summary>Чек-лист образа для продакшена</summary>
+Пример контракта: `docker build --build-arg JAR_FILE=target/checkout.jar -t checkout:local .`, где путь соответствует итоговому jar **твоей** сборки. Не исключай этот конкретный файл из контекста и не отправляй остальной `target`; шаблон контекста зависит от сборки. `EXPOSE` описывает порт, публикация выполняется отдельно. Теги выше читаемы для примера; на выпуск закрепи digest базы и опубликованного результата. Отдельно проверь доступность записи для непривилегированного пользователя только в нужные каталоги. [Spring Boot 3.4: layered Dockerfiles](https://docs.spring.io/spring-boot/3.4/reference/packaging/container-images/dockerfiles.html).
 
-- Минимальная база (JRE вместо JDK, distroless), фиксированный тег или digest вместо `latest`.
-- Не-root пользователь (`USER`), в Kubernetes дополнительно `runAsNonRoot: true`.
-- Секреты не в образе и не в `ENV`/`ARG`.
-- `.dockerignore`: исключить `.git`, `target`, локальные конфиги.
-- Сканирование уязвимостей (Trivy, Grype) в CI.
-- Exec-форма `ENTRYPOINT`, корректная обработка SIGTERM.
-- Альтернативы Dockerfile для Java: Jib, Cloud Native Buildpacks (`./mvnw spring-boot:build-image`).
+| CI-гейт | Доказательство |
+| --- | --- |
+| Что вошло в образ | SBOM для runtime, происхождение сборки (provenance), source revision, digest базы |
+| Как прошла проверка | Сканирование зависимостей — вход риска; отсутствие известных находок не доказывает отсутствия дефектов. Согласованные исключения имеют владельца и срок |
+| Что реально запустится | Тот же image digest в smoke и выпуске, ожидаемые UID/порты/health, тест остановки без потери принятой команды |
 
-</details>
+***Attestation описывает утверждение об артефакте.*** Если политика требует доверия поставщику, проверь происхождение/подпись и соответствие digest; приложенный произвольный JSON сам по себе ничего не удостоверяет. [Docker: SBOM и provenance](https://docs.docker.com/build/metadata/attestations/) · [Гейты релиза](#11-выкатка-и-cicd).
 
 ---
 
@@ -272,17 +258,17 @@ spec:
 
 ### 6.1. Service
 
-`[ ]` **Короткий ответ:** поды смертны, их адреса меняются. Service даёт стабильный виртуальный адрес и DNS-имя (`orders.shop.svc.cluster.local`) и распределяет трафик по подам, выбранным по меткам (selector). В балансировку попадают только поды, прошедшие readiness-пробу.
+Ingress ответил 503, хотя checkout показывает два Running pod. *На какой границе пропали адреса?* У Service стабильное имя, селектор и карта портов; EndpointSlice отражают обнаруженные backend и их готовность. Наличие Service не подтверждает, что есть доступный endpoint. Обычно неготовые endpoints не обслуживают обычный трафик; `publishNotReadyAddresses` — отдельный режим для workloads, которые должны обнаруживать друг друга до readiness.
 
-| Тип | Доступен | Когда |
-|---|---|---|
-| `ClusterIP` (по умолчанию) | Только внутри кластера | Взаимодействие сервисов |
-| `NodePort` | `IP-узла:порт` (30000–32767) | Тесты, свои балансировщики |
-| `LoadBalancer` | Внешний балансировщик облака | Публичный TCP/UDP-сервис |
-| `ExternalName` | DNS CNAME на внешнее имя | Внешняя БД под внутренним именем |
-| Headless (`clusterIP: None`) | DNS возвращает адреса подов напрямую | StatefulSet, клиентская балансировка, кластеры БД |
+| Тип | Что даёт | На что смотреть |
+| --- | --- | --- |
+| `ClusterIP` | Внутренний виртуальный адрес и DNS | EndpointSlice, selector, Service `port` и pod `targetPort` |
+| `NodePort` | Порт на узлах | Адрес узла, фильтрация и политика маршрутизации |
+| `LoadBalancer` | Интеграцию с поддерживаемым внешним балансировщиком | Статус provisioning и здоровые backend с позиции клиента |
+| `ExternalName` | DNS-алиас без проксирования | Ожидаемое TLS-имя и Host у клиента |
+| Headless | DNS для обнаружения endpoints без ClusterIP | Кто выбирает адрес и обновляет список |
 
-**Уточнение интервьюера:** «gRPC-клиент держит одно соединение с Service — нагрузка ложится на один под. Почему?» — ClusterIP балансирует на уровне TCP-соединений (L4). Одно долгоживущее HTTP/2-соединение = один под. Решения: headless Service и клиентская балансировка, L7-прокси (service mesh), периодическое переподключение.
+Проверь путь сверху вниз: внешний маршрут → сервисный DNS и порт → endpoint/адрес → listener. Одна долгоживущая HTTP/2-сессия через L4 может концентрировать запросы на одном pod; изменение числа endpoints уже установленное соединение не перераспределит. Для gRPC оцени клиентскую балансировку по нескольким адресам или L7, измерив реальное распределение и поведение при drain. [Kubernetes Service](https://kubernetes.io/docs/concepts/services-networking/service/) · [EndpointSlices](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/).
 
 ### 6.2. Ingress и Gateway API
 
@@ -317,13 +303,17 @@ spec:
           port: 80
 ```
 
-Канареечная выкатка — два `backendRefs` с полем `weight` (например, 90 и 10).
+Канареечная выкатка — два `backendRefs` с полем `weight` (например, 90 и 10). Вес относится к выбору backend для подходящих запросов; фактическое распределение проверь по данным, отдельно по классу трафика.
+
+При 503 посмотри условия статуса `Gateway` и маршрута для нужного `parentRef`, и сравни `observedGeneration` условия с текущей `metadata.generation`. `Accepted` подтверждает приём конфигурации, `ResolvedRefs` валидность ссылок, `Programmed` означает, что конфигурация передана data plane там, где это условие применимо. Ни одно не заменяет свежий запрос по клиентскому Host/пути. Если Route принят, а backend недоступен, проверь порт Service, EndpointSlice, политику двух сторон и TLS upstream. [Gateway API: диагностика статуса](https://gateway-api.sigs.k8s.io/docs/concepts/troubleshooting/).
 
 </details>
 
 ### 6.3. NetworkPolicy
 
-По умолчанию все поды могут общаться со всеми. NetworkPolicy ограничивает входящий и исходящий трафик по меткам подов, namespace и портам. Обычная практика — политика «запретить всё» на namespace и явные разрешения. Без поддержки в CNI (Calico, Cilium) политики молча не действуют.
+Checkout может слушать корректный порт, но новый worker не доходит до БД. NetworkPolicy изолирует выбранные pod по ingress и/или egress. Политики **аддитивны**: разрешения для изолированного Pod складываются, «последняя deny-политика» не перекрывает уже разрешённое. Для связи двух изолированных Pod должны пропустить и исходящая сторона, и входящая. Реализация зависит от CNI.
+
+Тестируй матрицу разрешений на учебном namespace: ожидаемый worker → БД и DNS должны работать, не предназначенные для этого клиенты — не получать доступ. В отсутствии нужного ответа отдели DNS от TCP, проверь обе стороны и дополнительные политические слои платформы. Нет запроса в логе приложения — ещё не доказательство блокировки. NetworkPolicy управляет сетью, а не идентичностью пользователя или правом на возврат. [Модель Kubernetes NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · [Прикладная авторизация](../security/application-security.md).
 
 ---
 

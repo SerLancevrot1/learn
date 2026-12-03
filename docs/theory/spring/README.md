@@ -20,6 +20,7 @@
 | [Миграция суммы возврата](../../labs/refund-schema-rollout.md) | Предскажи устаревшее чтение при старом writer, проверь rollback двух представлений и outbox, назови безопасную фазу отката. |
 | [Страница с большим графом объектов](jpa.md#страница-заказов-и-их-позиции) | Покажи запрос и контракт снимка; сравни SQL-строки и p95, а не только число запросов. |
 | [Асинхронный API](web-and-testing.md#проверь-поведение-которое-изменится-при-сбое) и [fault-тест](testing-invariants.md#как-устроить-управляемый-fault-тест) | Опиши, что означает приём команды, как проверить потерю ответа и почему откат кода не отзывает эффект. |
+| [Гонка после invalidation](cache-and-commit.md#commit-invalidation-и-гонка-старого-чтения) | По временной шкале объясни, как после успешного commit в кеш вернулась старая версия; выбери и проверь допустимый контракт. |
 | [Бюджет WebFlux](reactive-boundaries.md#партия-заказов-и-ограничение-параллельности) | Посчитай лимиты запроса, экземпляра и кластера. Определи метрики и условия остановки выкладки. |
 
 | Тема | Где читать |
@@ -27,10 +28,13 @@
 | Контейнер, DI, AOP, self-invocation, @Transactional, @Async и Spring Boot | [Spring Framework](spring-framework.md) |
 | Вложенные вызовы, savepoints, события после commit, несколько ресурсов и повторы | [Сценарии транзакций Spring](transaction-cases.md) |
 | Стартеры, условия автоконфигурации, properties, профили и диагностика | [Запуск Spring Boot](boot-configuration.md) |
+| Hibernate L1/L2, query cache, внешние записи и проверка свежести | [Согласованность кешей Hibernate](hibernate-cache-consistency.md) |
 | Состояния сущности, dirty checking, flush, связи, версии и N+1 | [JPA и Hibernate](jpa.md) |
+| Кеш-аннотации, попадание в cache, транзакционная invalidation и гонка старого чтения | [Spring Cache](cache-and-commit.md) |
 | Connection, autocommit, параметры, батчи и потоковые выборки | [JDBC и PostgreSQL](jdbc-access.md) |
 | Путь запроса, валидация, обработка ошибок, MockMvc и интеграционные тесты | [Spring MVC и тестирование](web-and-testing.md) |
 | Конкурентные тесты, контрольные точки отказа и проверка бизнес-инвариантов | [Тестирование инвариантов](testing-invariants.md) |
+| RestClient, HTTP Interface, OpenFeign и границы повторов | [HTTP-клиенты Spring](http-client-contracts.md) |
 | Event loop, backpressure, отмена, Context и реактивные транзакции | [Reactor и WebFlux](reactive-boundaries.md) |
 | Scheduled, CronJob, пропущенные запуски и долговечная обработка | [Фоновые задачи и расписание](scheduled-work.md) |
 

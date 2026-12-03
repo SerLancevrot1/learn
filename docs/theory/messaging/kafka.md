@@ -64,6 +64,20 @@ Kafka сохраняет порядок журнала **внутри парти
 
 В [KafkaExactlyOnceIntegrationTest](../../../src/test/java/ru/learn/kafka/KafkaExactlyOnceIntegrationTest.java) сопоставь abort и последующий повтор с поведением читателя. В [AtomicOrderPublisherIntegrationTest](../../../src/test/java/ru/learn/kafka/transactions/AtomicOrderPublisherIntegrationTest.java) объясни, что должно быть видно из двух целевых топиков после commit и abort. Запуск из корня: `.\mvnw.cmd '-Dtest=KafkaExactlyOnceIntegrationTest,AtomicOrderPublisherIntegrationTest' test`. Embedded Kafka в этих тестах не воспроизводит отказ лидера трёхброкерного кластера; для него нужен [отдельный стенд](../../labs/kafka/README.md).
 
+### READ COMMITTED молчит, хотя в топик продолжают писать
+
+На партиции offset 40 завершён, транзакция открыта с 41, после неё пришла обычная запись 42. *Когда её увидит consumer с `read_committed`?* Не сейчас: видимая граница **LSO** (last stable offset, здесь следующая позиция 41) стоит у первой открытой транзакции. Даже запись 42, которая сама не входит в эту транзакцию, ждёт движения границы в этой партиции.
+
+| Граница | Что измеряем | Что не следует из числа |
+| --- | --- | --- |
+| High watermark | Доступный реплицированный хвост для `read_uncommitted` | `read_committed` не обязан видеть его сейчас |
+| LSO | Видимая конечная позиция для consumer с `read_committed` | Пустой fetch не означает отсутствие записей после границы |
+| Consumer position / committed offset | Следующая позиция чтения / сохранённая позиция возобновления | Запись в БД могла ещё не состояться; committed offset надо читать вместе с обработкой |
+
+После commit транзакции оба результата могут стать видимы; после abort её запись пропускается, обычная 42 становится видна. Не переключай в `read_uncommitted` ради нулевого lag: это меняет контракт и допускает отменённые записи. Сопоставь возраст самой старой открытой транзакции, позицию LSO, реплицированный хвост и время до бизнес-результата. Метрика fetch lag у `read_committed` может измерять до LSO и скрыть свежесть, если смотрят только клиентский график.
+
+**Практика:** в [KafkaExactlyOnceIntegrationTest](../../../src/test/java/ru/learn/kafka/KafkaExactlyOnceIntegrationTest.java) метод `openTransactionDelaysVisibilityOfLaterNonTransactionalRecord` воспроизводит окно на Embedded Kafka. Предскажи два результата до завершения и после, затем объясни, когда добавление consumer не ускорит чтение. **Ответ:** «Проверю, ждём ли мы данных до LSO или бизнес-обработки после fetch. Увеличение пула не закроет чужую открытую транзакцию». [Kafka 4.4: KafkaConsumer и endOffsets](https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html)
+
 ## 10. Обработка ошибок: retry, DLQ, fail-fast
 
 При кратком сбое используй ограниченные повторы с backoff и jitter внутри общего бюджета. Если retry блокирует партицию, отложенный retry topic освобождает её, но меняет порядок. Невалидное событие отправляй в DLQ по явной политике с причиной, версией контракта и владельцем разбора. Не сохраняй offset раньше подтверждённой передачи в retry/DLQ, если иначе теряется работа. При раздельных записях повтор публикации возможен: уточни защиту от дублей. Переигрывание DLQ проверяй на ограниченной группе сообщений.

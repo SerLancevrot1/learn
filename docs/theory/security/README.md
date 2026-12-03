@@ -10,6 +10,7 @@
 | TLS на нескольких отрезках, SNI, ротация CA и Spring Boot SSL Bundles | [TLS в эксплуатации](tls-operations.md) |
 | Сессии, OAuth 2.0, OIDC, JWT, Spring Security, CSRF, CORS и доступ к объектам | [Прикладная безопасность](application-security.md) |
 | PKCE, Bearer-токены, полномочия сервисов, отзыв и ротация ключей | [Контракты идентичности](identity-contracts.md) |
+| Модель доверия, проверка ролей на бизнес-границе, цепочка поставки, аудит и отзыв | [Защитная инженерия](defensive-engineering.md) |
 
 **Практика:** [OAuth с Keycloak](../../labs/oauth/README.md)
 

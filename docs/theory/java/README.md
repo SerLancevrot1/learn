@@ -18,12 +18,14 @@
 | Value objects, sealed-результаты и совместимость поведения | [Доменные типы](domain-types.md) |
 | Время и зоны, Unicode, файлы, деньги и округление | [Стандартная библиотека](standard-library.md) |
 | List, Set, Map, Queue, устройство HashMap, представления и итераторы | [Коллекции](collections.md) |
-| Comparator, выбор ключа, живые представления и атомарность Map | [Контракты и композиция коллекций](collection-contracts.md) |
+| Comparator, выбор ключа, живые представления и атомарность Map | [Контракты и композиция коллекций](collection-contracts.md) · [Цена LRU](collection-contracts.md#lru-чтение-меняет-структуру) |
 | Ленивый обход, groupingBy, toMap, reduce и parallel stream | [Stream API](streams.md) |
+| Стирание, bridge, heap pollution, инварианты Collector и Spliterator | [Проверка дженериков и конвейеров](generics-and-stream-invariants.md) |
 | Загрузка классов, JIT, heap, GC, JFR, профилирование | [JVM](jvm.md) |
-| Classpath, модули, jlink и расследование проблем процесса | [Сценарии работы JVM](jvm-runtime-cases.md) |
+| Classpath, модули, jlink и расследование проблем процесса | [Сценарии работы JVM](jvm-runtime-cases.md) · [Посмотреть монитор в записи JFR](jvm-runtime-cases.md#практикум-jfr-два-стека-одна-причина) |
 | Java Memory Model, happens-before, volatile, CAS, блокировки, гонки | [Многопоточность](concurrency.md) |
 | Атомарные инварианты, публикация снимков, лимиты и отмена | [Общее состояние в нескольких потоках](concurrent-state.md) |
+| Ограниченная очередь, Single Flight, владение состоянием, отмена и fan-out | [Паттерны конкурентного кода](concurrency-design-patterns.md) · [Остановка по фазам](concurrency-design-patterns.md#остановка-инварианты-для-принятой-работы) |
 | Пулы потоков, CompletableFuture, Fork/Join, виртуальные потоки, ThreadLocal | [Выполнение задач](async.md) |
 | Композиция, обработка ошибок, таймауты, отмена и разбор кода на интервью | [CompletableFuture](completable-future.md) |
 | HTTP-клиент, тайм-ауты фаз, чтение тела, HTTP/2 и прокси | [Сетевые вызовы Java](http-clients.md) |

@@ -5,7 +5,10 @@
 | Тема | Где читать |
 | --- | --- |
 | Партиции, offset, порядок, репликация, транзакции | [Kafka](kafka.md) |
+| Ошибочный offset, replay, проверка и безопасный reset | [Восстановление чтения Kafka](kafka-replay-recovery.md) |
+| Kafka Connect, сохранённый source offset, WAL и безопасный перезапуск CDC | [Восстановление Kafka Connect](kafka-connect-cdc-recovery.md) |
 | Compaction, Kafka Streams, event time и совместимость схем | [Потоки и контракты Kafka](kafka-streams-and-contracts.md) |
+| Backward, forward, transitive, смысл полей и старые байты при откате | [Эволюция контрактов событий](event-contract-evolution.md) |
 | Exchanges, очереди, confirm, ack, prefetch и DLX | [RabbitMQ](rabbitmq.md) |
 | Asynchronous confirms, восстановление channel, предел unacked и redrive | [Восстановление RabbitMQ](rabbitmq-recovery.md) |
 | Как связать отправку и обработку с транзакцией БД | [Inbox, Outbox и CDC](delivery-patterns.md) |
@@ -23,6 +26,13 @@
 | [RabbitMQ: миграция classic → quorum](rabbitmq.md#123-типы-очередей-и-rabbitmq-4x) | Объясни cutover старой и новой очереди, куда денутся unacked, что сохраняется при откате и как проверить ledger. |
 | [RabbitMQ redrive](rabbitmq-recovery.md#dead-lettering-и-redrive-отличаются-по-моменту) | Сохрани ID; выбери предел нагрузки, тест окна до ACK и сверку ledger. |
 | [Эволюция денежного события](kafka-streams-and-contracts.md#как-выкатить-новую-денежную-схему-и-сохранить-replay) | Покажи совместимость reader/writer, проверку единиц, независимый replay и обратимый cutover. |
+
+### Контрольные инциденты
+
+- [Новая запись не видна из-за LSO](kafka.md#read-committed-молчит-хотя-в-топик-продолжают-писать): отличи остановку видимой границы от медленного consumer.
+- [Историческая витрина и восстановление](kafka-streams-and-contracts.md#историческое-обогащение-и-время-восстановления-state-store): объясни, какой курс попадёт в запись после replay и когда standby окупается.
+- [Сверка слота и offsets после failover](delivery-patterns.md#слот-есть-а-после-переключения-не-доказана-полнота): назови три независимых доказательства, а не только здоровый connector.
+- [Недоступный quorum DLX](rabbitmq-recovery.md#quorum-dlx-цель-недоступна-оригиналы-не-должны-исчезнуть): реши, какие записи проверять перед сменой политики и как обнаружить дубль.
 
 ## Зачем брокер и какие бывают модели
 
