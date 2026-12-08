@@ -1,8 +1,8 @@
 # Практикум по Redis, Kafka, RabbitMQ, MongoDB, Data Lake и Camunda
 
-[Все лабораторные](docs/labs/README.md) · [Маршрут собеседований](INTERVIEW.md) · [Лабораторные по Spring, PostgreSQL и Outbox/Inbox](docs/labs/spring-postgres-outbox.md)
+[Все лабораторные](docs/labs/README.md) · [Маршрут собеседований](INTERVIEW.md) · [Лабораторные по Spring, PostgreSQL и Outbox/Inbox](docs/labs/spring-and-postgresql/README.md)
 
-В [практикуме Java Tech Lead](docs/interview/tech-lead.md) есть отдельные Compose-стенды для observability и Nginx, репликации Kafka, OAuth с Keycloak и восстановления PostgreSQL через PITR.
+В [практикуме Java Tech Lead](docs/interview/tech-lead/README.md) есть отдельные Compose-стенды для observability и Nginx, репликации Kafka, OAuth с Keycloak и восстановления PostgreSQL через PITR.
 
 Лабораторные запускаются как интеграционные тесты. Тест играет роль клиента приложения, управляет моментом отказа и проверяет результат на брокере, в Redis или в БД. Для каждой работы сначала предскажи, что будет видно после сбоя, затем поставь breakpoint и проверь состояние.
 
@@ -50,7 +50,7 @@ docker compose --profile labs ps
 2. **Kafka.** Отдельные `send` дают отдельные offsets даже при включённой идемпотентности producer. Повтор из-за неподтверждённого offset возвращает прежнюю запись. В обоих случаях `WalletLedger` сверяет стабильный event ID и меняет баланс один раз.
 3. **RabbitMQ.** Канал оборвался после commit БД до ack. Брокер повторяет доставку. `WalletLedger` пропускает уже применённое событие, после чего consumer подтверждает доставку на новом канале.
 
-В [WalletLedger](src/main/java/ru/learn/delivery/WalletLedger.java) уникальный индекс защищает от гонки обработчиков, а commit БД объединяет отметку inbox и изменение баланса. [Тесты inbox](src/test/java/ru/learn/delivery/WalletLedgerTest.java) отдельно проверяют гонку и откат. Для обратного направления пройди [практику Outbox → Kafka → Inbox](docs/labs/spring-postgres-outbox.md#кошелёк-outbox-kafka-и-inbox) и сверься с [описанием Outbox и CDC](docs/theory/messaging/delivery-patterns.md#9-outbox-и-cdc).
+В [WalletLedger](src/main/java/ru/learn/delivery/WalletLedger.java) уникальный индекс защищает от гонки обработчиков, а commit БД объединяет отметку inbox и изменение баланса. [Тесты inbox](src/test/java/ru/learn/delivery/WalletLedgerTest.java) отдельно проверяют гонку и откат. Для обратного направления пройди [практику Outbox → Kafka → Inbox](docs/labs/spring-and-postgresql/README.md#кошелёк-outbox-kafka-и-inbox) и сверься с [описанием Outbox и CDC](docs/theory/messaging/event-delivery/README.md#9-outbox-и-cdc).
 
 ## Контрольное собеседование
 
@@ -62,4 +62,4 @@ docker compose --profile labs ps
 - Где в MongoDB достаточно условного обновления одного документа, а где операция требует одной транзакции между несколькими документами? Покажи обе границы на остатках товара.
 - В Data Lake пришло исправление к событию за вчера. Какие данные читаешь и переписываешь, где происходит commit и что увидит читатель, начавший запрос до публикации?
 
-Теория для повторения — [брокеры](docs/theory/messaging/README.md), [Redis](docs/theory/data/redis-and-caching.md), [MongoDB](docs/theory/data/mongodb.md) и [Data Lake](docs/theory/data/data-lake.md).
+Теория для повторения — [брокеры](docs/theory/messaging/README.md), [Redis](docs/theory/data/redis/README.md), [MongoDB](docs/theory/data/mongodb/README.md) и [Data Lake](docs/theory/data/data-lake/README.md).

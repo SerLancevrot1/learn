@@ -1,38 +1,38 @@
 # Брокеры сообщений и доставка событий
 
-[Все конспекты](../README.md) · [Базовые вопросы](../../interview/base/messaging.md) · [Продвинутые вопросы](../../interview/advanced/brokers.md)
+[Все конспекты](../README.md) · [Базовые вопросы](../../interview/messaging/basics.md) · [Продвинутые вопросы](../../interview/messaging/advanced.md)
 
 | Тема | Где читать |
 | --- | --- |
-| Партиции, offset, порядок, репликация, транзакции | [Kafka](kafka.md) |
-| Ошибочный offset, replay, проверка и безопасный reset | [Восстановление чтения Kafka](kafka-replay-recovery.md) |
-| Kafka Connect, сохранённый source offset, WAL и безопасный перезапуск CDC | [Восстановление Kafka Connect](kafka-connect-cdc-recovery.md) |
-| Compaction, Kafka Streams, event time и совместимость схем | [Потоки и контракты Kafka](kafka-streams-and-contracts.md) |
-| Backward, forward, transitive, смысл полей и старые байты при откате | [Эволюция контрактов событий](event-contract-evolution.md) |
-| Exchanges, очереди, confirm, ack, prefetch и DLX | [RabbitMQ](rabbitmq.md) |
-| Asynchronous confirms, восстановление channel, предел unacked и redrive | [Восстановление RabbitMQ](rabbitmq-recovery.md) |
-| Как связать отправку и обработку с транзакцией БД | [Inbox, Outbox и CDC](delivery-patterns.md) |
+| Партиции, offset, порядок, репликация, транзакции | [Kafka](kafka/README.md) |
+| Ошибочный offset, replay, проверка и безопасный reset | [Восстановление чтения Kafka](kafka/replay-recovery.md) |
+| Kafka Connect, сохранённый source offset, WAL и безопасный перезапуск CDC | [Восстановление Kafka Connect](kafka/connect-cdc-recovery.md) |
+| Compaction, Kafka Streams, event time и совместимость схем | [Потоки и контракты Kafka](kafka/streams-and-contracts.md) |
+| Backward, forward, transitive, смысл полей и старые байты при откате | [Эволюция контрактов событий](event-delivery/contract-evolution.md) |
+| Exchanges, очереди, confirm, ack, prefetch и DLX | [RabbitMQ](rabbitmq/README.md) |
+| Asynchronous confirms, восстановление channel, предел unacked и redrive | [Восстановление RabbitMQ](rabbitmq/recovery.md) |
+| Как связать отправку и обработку с транзакцией БД | [Inbox, Outbox и CDC](event-delivery/README.md) |
 
 После оплаты три подписчика должны узнать о платеже, а формирование одного счёта должен выполнить один worker. *Один ли контракт доставки нужен этим задачам?* Факт оплаты может читать каждая команда независимо; команду на счёт должна завершить одна логическая обработка.
 
-**Перед выбором брокера назови три вещи:** нужно ли перечитывать историю, где обязателен порядок и что произойдёт при подтверждении после сбоя. Сравни [offset Kafka](kafka.md#53-commit-offset-и-lag), [ACK RabbitMQ](rabbitmq.md#122-подтверждения-и-prefetch) и [перезапуск между commit и ACK](delivery-patterns.md#8-идемпотентный-consumer-и-inbox).
+**Перед выбором брокера назови три вещи:** нужно ли перечитывать историю, где обязателен порядок и что произойдёт при подтверждении после сбоя. Сравни [offset Kafka](kafka/README.md#53-commit-offset-и-lag), [ACK RabbitMQ](rabbitmq/README.md#122-подтверждения-и-prefetch) и [перезапуск между commit и ACK](event-delivery/README.md#8-идемпотентный-consumer-и-inbox).
 
 ### Разборы для Tech Lead
 
 | Что нужно решить | Что предъявить на ревью |
 | --- | --- |
-| [Параллельный consumer](kafka.md#как-выкатить-новый-consumer-и-доказать-выигрыш) | Покажи безопасный offset до и после rebalance, контроль lag и план остановки canary. |
-| [Миграция polling на CDC](delivery-patterns.md#когда-cdc-стоит-сложности-и-как-откатить-переход) | Зафиксируй границу сверки, переживи failover слота, объясни, что сохраняется при откате relay. |
-| [RabbitMQ: миграция classic → quorum](rabbitmq.md#123-типы-очередей-и-rabbitmq-4x) | Объясни cutover старой и новой очереди, куда денутся unacked, что сохраняется при откате и как проверить ledger. |
-| [RabbitMQ redrive](rabbitmq-recovery.md#dead-lettering-и-redrive-отличаются-по-моменту) | Сохрани ID; выбери предел нагрузки, тест окна до ACK и сверку ledger. |
-| [Эволюция денежного события](kafka-streams-and-contracts.md#как-выкатить-новую-денежную-схему-и-сохранить-replay) | Покажи совместимость reader/writer, проверку единиц, независимый replay и обратимый cutover. |
+| [Параллельный consumer](kafka/README.md#как-выкатить-новый-consumer-и-доказать-выигрыш) | Покажи безопасный offset до и после rebalance, контроль lag и план остановки canary. |
+| [Миграция polling на CDC](event-delivery/README.md#когда-cdc-стоит-сложности-и-как-откатить-переход) | Зафиксируй границу сверки, переживи failover слота, объясни, что сохраняется при откате relay. |
+| [RabbitMQ: миграция classic → quorum](rabbitmq/README.md#123-типы-очередей-и-rabbitmq-4x) | Объясни cutover старой и новой очереди, куда денутся unacked, что сохраняется при откате и как проверить ledger. |
+| [RabbitMQ redrive](rabbitmq/recovery.md#dead-lettering-и-redrive-отличаются-по-моменту) | Сохрани ID; выбери предел нагрузки, тест окна до ACK и сверку ledger. |
+| [Эволюция денежного события](kafka/streams-and-contracts.md#как-выкатить-новую-денежную-схему-и-сохранить-replay) | Покажи совместимость reader/writer, проверку единиц, независимый replay и обратимый cutover. |
 
 ### Контрольные инциденты
 
-- [Новая запись не видна из-за LSO](kafka.md#read-committed-молчит-хотя-в-топик-продолжают-писать): отличи остановку видимой границы от медленного consumer.
-- [Историческая витрина и восстановление](kafka-streams-and-contracts.md#историческое-обогащение-и-время-восстановления-state-store): объясни, какой курс попадёт в запись после replay и когда standby окупается.
-- [Сверка слота и offsets после failover](delivery-patterns.md#слот-есть-а-после-переключения-не-доказана-полнота): назови три независимых доказательства, а не только здоровый connector.
-- [Недоступный quorum DLX](rabbitmq-recovery.md#quorum-dlx-цель-недоступна-оригиналы-не-должны-исчезнуть): реши, какие записи проверять перед сменой политики и как обнаружить дубль.
+- [Новая запись не видна из-за LSO](kafka/README.md#read-committed-молчит-хотя-в-топик-продолжают-писать): отличи остановку видимой границы от медленного consumer.
+- [Историческая витрина и восстановление](kafka/streams-and-contracts.md#историческое-обогащение-и-время-восстановления-state-store): объясни, какой курс попадёт в запись после replay и когда standby окупается.
+- [Сверка слота и offsets после failover](event-delivery/README.md#слот-есть-а-после-переключения-не-доказана-полнота): назови три независимых доказательства, а не только здоровый connector.
+- [Недоступный quorum DLX](rabbitmq/recovery.md#quorum-dlx-цель-недоступна-оригиналы-не-должны-исчезнуть): реши, какие записи проверять перед сменой политики и как обнаружить дубль.
 
 ## Зачем брокер и какие бывают модели
 
@@ -103,24 +103,24 @@
 |---|---|---|
 | `[ ]` | Зачем вообще брокер, если есть HTTP? | [1](#зачем-брокер-и-какие-бывают-модели) |
 | `[ ]` | Чем журнал (Kafka) отличается от очереди (RabbitMQ)? | [2](#kafka-и-rabbitmq-сравнение) |
-| `[ ]` | Что такое партиция, offset, retention, compaction? | [3](kafka.md#3-устройство-kafka) |
-| `[ ]` | Что изменилось в Kafka 4.0? | [3.3](kafka.md#33-kraft-и-kafka-4x) |
-| `[ ]` | Как ключ влияет на партицию? | [4.1](kafka.md#41-ключ-и-партиционирование) |
-| `[ ]` | `acks=all` и `min.insync.replicas` — как связаны? | [4.2](kafka.md#42-acks-isr-и-mininsyncreplicas) |
-| `[ ]` | Какие значения по умолчанию у producer в Kafka 3.0+? | [4.3](kafka.md#43-идемпотентный-producer-и-значения-по-умолчанию) |
-| `[ ]` | Что такое rebalance и чем помогает KIP-848? | [5.2](kafka.md#52-rebalance-и-kip-848) |
-| `[ ]` | Когда коммитить offset? Что такое lag? | [5.3](kafka.md#53-commit-offset-и-lag) |
-| `[ ]` | Как обеспечить порядок событий одного заказа? | [6](kafka.md#6-порядок-сообщений) |
-| `[ ]` | At-most-once, at-least-once, exactly-once — что реально гарантируется? | [7.1](kafka.md#71-три-гарантии) |
-| `[ ]` | Что делают транзакции Kafka и где их граница? | [7.2](kafka.md#72-транзакции-kafka) |
-| `[ ]` | Как сделать consumer идемпотентным? | [8](delivery-patterns.md#8-идемпотентный-consumer-и-inbox) |
-| `[ ]` | Что такое dual write и как его решает outbox? | [9](delivery-patterns.md#9-outbox-и-cdc) |
-| `[ ]` | Retry topic, DLQ, fail-fast — когда что? | [10](kafka.md#10-обработка-ошибок-retry-dlq-fail-fast) |
-| `[ ]` | Что такое share groups? | [11](kafka.md#11-share-groups-очереди-в-kafka) |
-| `[ ]` | Типы exchange в RabbitMQ? | [12.1](rabbitmq.md#121-модель-exchange-binding-queue) |
-| `[ ]` | Что такое prefetch и manual ack? | [12.2](rabbitmq.md#122-подтверждения-и-prefetch) |
-| `[ ]` | Почему в RabbitMQ 4.x нельзя сделать mirrored classic queue? | [12.3](rabbitmq.md#123-типы-очередей-и-rabbitmq-4x) |
-| `[ ]` | Как поднять throughput Kafka-producer? | [13](kafka.md#13-пропускная-способность-kafka) |
+| `[ ]` | Что такое партиция, offset, retention, compaction? | [3](kafka/README.md#3-устройство-kafka) |
+| `[ ]` | Что изменилось в Kafka 4.0? | [3.3](kafka/README.md#33-kraft-и-kafka-4x) |
+| `[ ]` | Как ключ влияет на партицию? | [4.1](kafka/README.md#41-ключ-и-партиционирование) |
+| `[ ]` | `acks=all` и `min.insync.replicas` — как связаны? | [4.2](kafka/README.md#42-acks-isr-и-mininsyncreplicas) |
+| `[ ]` | Какие значения по умолчанию у producer в Kafka 3.0+? | [4.3](kafka/README.md#43-идемпотентный-producer-и-значения-по-умолчанию) |
+| `[ ]` | Что такое rebalance и чем помогает KIP-848? | [5.2](kafka/README.md#52-rebalance-и-kip-848) |
+| `[ ]` | Когда коммитить offset? Что такое lag? | [5.3](kafka/README.md#53-commit-offset-и-lag) |
+| `[ ]` | Как обеспечить порядок событий одного заказа? | [6](kafka/README.md#6-порядок-сообщений) |
+| `[ ]` | At-most-once, at-least-once, exactly-once — что реально гарантируется? | [7.1](kafka/README.md#71-три-гарантии) |
+| `[ ]` | Что делают транзакции Kafka и где их граница? | [7.2](kafka/README.md#72-транзакции-kafka) |
+| `[ ]` | Как сделать consumer идемпотентным? | [8](event-delivery/README.md#8-идемпотентный-consumer-и-inbox) |
+| `[ ]` | Что такое dual write и как его решает outbox? | [9](event-delivery/README.md#9-outbox-и-cdc) |
+| `[ ]` | Retry topic, DLQ, fail-fast — когда что? | [10](kafka/README.md#10-обработка-ошибок-retry-dlq-fail-fast) |
+| `[ ]` | Что такое share groups? | [11](kafka/README.md#11-share-groups-очереди-в-kafka) |
+| `[ ]` | Типы exchange в RabbitMQ? | [12.1](rabbitmq/README.md#121-модель-exchange-binding-queue) |
+| `[ ]` | Что такое prefetch и manual ack? | [12.2](rabbitmq/README.md#122-подтверждения-и-prefetch) |
+| `[ ]` | Почему в RabbitMQ 4.x нельзя сделать mirrored classic queue? | [12.3](rabbitmq/README.md#123-типы-очередей-и-rabbitmq-4x) |
+| `[ ]` | Как поднять throughput Kafka-producer? | [13](kafka/README.md#13-пропускная-способность-kafka) |
 
 ---
 

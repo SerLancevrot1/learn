@@ -1,6 +1,8 @@
 # От stdout до Kibana и от метрик до Grafana
 
-[Конспект](../../theory/operations/observability.md) · [План Tech Lead и вопросы](../../interview/tech-lead.md#observability-и-nginx) · [Docker для начинающих](../../interview/tech-lead.md#как-запускать-стенды-в-docker) · [Разбор конфигурации](#как-устроены-файлы-стенда)
+[Конспект](../../theory/operations/observability/README.md) · [План Tech Lead и вопросы](../../interview/tech-lead/README.md#observability-и-nginx) · [Docker для начинающих](../../interview/tech-lead/README.md#как-запускать-стенды-в-docker) · [Разбор конфигурации](#как-устроены-файлы-стенда)
+
+[Проверка p99, счётчиков и бакетов](metric-evidence.md)
 
 В этом стенде приложение пишет JSON в stdout/stderr. Docker-драйвер `fluentd` передаёт его во вход `forward` Fluent Bit. В Kubernetes ту же роль на стороне runtime и collector выполняют CRI-файлы и агент на узле. На втором пути Prometheus забирает `/metrics` напрямую у приложения. Nginx принимает пользовательские запросы.
 

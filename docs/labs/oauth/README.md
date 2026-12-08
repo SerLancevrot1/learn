@@ -1,6 +1,6 @@
 # OAuth 2.0 и OpenID Connect с Keycloak
 
-[Конспект](../../theory/security/application-security.md) · [План Tech Lead и вопросы](../../interview/tech-lead.md#oauth-20-и-openid-connect) · [Docker для начинающих](../../interview/tech-lead.md#как-запускать-стенды-в-docker) · [Разбор конфигурации](#как-устроены-файлы-стенда)
+[Конспект](../../theory/security/application-security/README.md) · [План Tech Lead и вопросы](../../interview/tech-lead/README.md#oauth-20-и-openid-connect) · [Docker для начинающих](../../interview/tech-lead/README.md#как-запускать-стенды-в-docker) · [Разбор конфигурации](#как-устроены-файлы-стенда)
 
 PowerShell играет роль публичного клиента `lab-client`, браузер — user agent, Keycloak — Authorization Server. Локальный API `lab-api` проверяет один и тот же access token двумя способами. `/api/jwt` проверяет подпись и claims через JWKS, `/api/introspection` запрашивает Keycloak от имени конфиденциального клиента. Для упражнения `email` служит проверяемым scope. Стенд публикуется на loopback и использует учебные учётные данные.
 

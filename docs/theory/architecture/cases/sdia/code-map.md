@@ -1,6 +1,6 @@
 # Карта выполнения SDIA по классам и таблицам
 
-[Маршрут по двум проектам](README.md) · [Решения и ADR](../payment-platform.md#карта-решений-и-кода) · [Проверки отказов](verification.md)
+[Маршрут по двум проектам](README.md) · [Решения и ADR](payment-platform.md#карта-решений-и-кода) · [Проверки отказов](verification.md)
 
 Приём вернул `202`, но проекция не изменилась. Можно найти обработчик по имени, но этого мало, чтобы понять, что действительно выполнилось.
 
@@ -19,7 +19,7 @@
 | `/admin/reconcile`, `/admin/invariants`, `/admin/seed`, `/admin/resolve-pending` | Billing. Сверка, проверка правил, генерация стендовых данных, один проход worker возврата. | Учебные операции с разным эффектом. `GET /admin/invariants` читает состояние, а `seed` и `reconcile` могут менять его. [AdminController](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/main/java/com/sdia/payments/billing/internal/controller/AdminController.java#L40) |
 | `POST /admin/reports/rebuild`, `POST /admin/notifications/retry` | Reporting или Notifications. Перестроить отчёт либо обработать готовые к повтору доставки. | Эти действия меняют рабочее состояние. Выбирай изолированный учебный проект для экспериментов. [Rebuild](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-reporting/src/main/java/com/sdia/payments/reporting/internal/controller/ReportController.java#L44) · [Retry](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-notifications/src/main/java/com/sdia/payments/notifications/internal/controller/NotificationAdminController.java) |
 
-Для теории сравни [HTTP-контракты](../../../architecture/communications.md), [границы доверия](../../../security/application-security.md#границы-доверия-между-сервисами) и [источники конфигурации Spring](../../../spring/boot-configuration.md). В текущем Compose внешние порты стенда привязаны к loopback. Это часть устройства лаборатории, а не модель защиты production.
+Для теории сравни [HTTP-контракты](../../service-contracts/README.md), [границы доверия](../../../security/application-security/README.md#границы-доверия-между-сервисами) и [источники конфигурации Spring](../../../spring/boot/README.md). В текущем Compose внешние порты стенда привязаны к loopback. Это часть устройства лаборатории, а не модель защиты production.
 
 ## B1. Приём платежа
 

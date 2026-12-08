@@ -1,6 +1,6 @@
 # Лабораторная по Camunda 8 · обработка заказа
 
-[К оглавлению](../../theory/README.md) · [Camunda 7 и 8](../../theory/workflows/camunda.md) · [Вопросы для собеседования](../../interview/base/bpmn.md)
+[К оглавлению](../../theory/README.md) · [Camunda 7 и 8](../../theory/workflows/camunda/README.md) · [Вопросы для собеседования](../../interview/workflows/README.md)
 
 За 25–35 минут пройди одну ветку вручную и пять сценариев в Java-тестах. Перед каждым запуском назови следующий узел, который ожидаешь увидеть в Operate.
 

@@ -1,6 +1,6 @@
 # MongoDB на практике
 
-[Конспект по MongoDB](../../../../../../docs/theory/data/mongodb.md)
+[Конспект по MongoDB](../../../../../../docs/theory/data/mongodb/README.md)
 
 Из корня проекта:
 

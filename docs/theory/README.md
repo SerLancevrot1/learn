@@ -1,46 +1,46 @@
 # Конспекты по Java-бэкенду
 
-[Главная](../../README.md) · [Собеседования](../../INTERVIEW.md) · [Лабораторные](../labs/README.md)
+[Главная](../../README.md) · [Подготовка Java Tech Lead](study-guide/README.md) · [Собеседования](../../INTERVIEW.md) · [Лабораторные](../labs/README.md)
 
-Для последовательной подготовки открой [сценарий на 8–12 недель](preparation-scenario.md): в нём часы на темы, практические рубежи и контрольные вопросы.
+## План подготовки
 
-Для следующего шага используй [маршрут углубления по всем 12 разделам](advanced-route.md): механизм, разбор отказа и проверка уровня Tech Lead.
+- [План Java Tech Lead на 8–12 недель](study-guide/java-tech-lead-plan.md) распределяет темы, практику и контрольные вопросы по неделям.
+- [Углубление по 12 разделам](study-guide/advanced-study-guide.md) помогает выбрать сложный разбор и проверить, можешь ли ты защитить решение при изменении условий.
+- [Карта покрытия и пробелов](study-guide/coverage-and-gaps.md) показывает, какие темы описаны и где ещё нужен эксперимент на стенде.
 
-[Карта оставшихся пробелов](coverage-gaps.md) отдельно показывает, чего нет в конспектах и что требует проверки на живом стенде.
-
-Выбери раздел по теме. В его оглавлении есть конспекты, ссылки на упражнения и вопросы.
+## Темы
 
 | Раздел | Что внутри |
 | --- | --- |
 | [Java](java/README.md) | Язык, коллекции и Stream API, JVM, многопоточность и пулы |
 | [Spring и JPA](spring/README.md) | Контейнер, прокси, MVC, транзакции, Hibernate и тесты |
 | [Алгоритмы](algorithms/README.md) | Структуры данных, приёмы решения и задачи |
-| [Базы данных и кеши](data/README.md) | SQL, диагностика PostgreSQL, Redis, MongoDB и Data Lake |
+| [Базы данных и кеши](data/README.md) | [PostgreSQL](data/postgresql/README.md), Redis, MongoDB, поиск, аналитика и Data Lake |
 | [Брокеры и доставка событий](messaging/README.md) | Kafka, RabbitMQ, Inbox, Outbox и CDC |
-| [Архитектура и system design](architecture/README.md) | Требования, границы, [gRPC](architecture/grpc.md), [микросервисные паттерны](architecture/patterns/README.md), масштабирование и кейсы |
+| [Архитектура и system design](architecture/README.md) | Требования, границы, контракты, масштабирование и [кейсы проектирования](architecture/cases/README.md) |
 | [BPMN и Camunda](workflows/README.md) | Модели процессов, движки, задания и повторная обработка |
 | [Безопасность](security/README.md) | TLS, mTLS, OAuth 2.0, OIDC и Spring Security |
 | [Эксплуатация](operations/README.md) | Docker, Kubernetes, метрики, логи, трассировки и алерты |
-| [Руководство людьми](people-leadership/README.md) | Мандат Tech Lead, делегирование, обратная связь, развитие и ответы на интервью |
-| [Рабочие заметки](engineering/README.md) | [Терминал Linux и PowerShell с нуля](engineering/terminal.md), Git, IntelliJ IDEA, работа с ИИ и Codex, промпты, skills, субагенты и Spec Kit |
+| [Руководство людьми](people-leadership/README.md) | Мандат Tech Lead, делегирование, обратная связь, конфликты и развитие команды |
+| [Рабочие заметки](engineering/README.md) | [Терминал Linux и PowerShell с нуля](engineering/terminal/README.md), Git, IntelliJ IDEA, работа с ИИ и Codex, промпты, skills, субагенты и Spec Kit |
 | [Proselyte](proselyte/README.md) | Четыре недели теории по архитектуре платёжной системы, устойчивости и эксплуатации |
 
-**Сквозной кейс из кода:** [платёжная платформа SDIA](architecture/cases/payment-platform.md). Один платёж связывает HTTP-идемпотентность, BPMN, RabbitMQ, проводки и пересобираемую проекцию. [Карта теории, решений и кода](architecture/cases/payment-platform.md#карта-решений-и-кода) · [Маршрут от лабораторной до рабочего кода](architecture/cases/sdia/README.md).
+Один платёж в SDIA связывает HTTP-идемпотентность, BPMN, RabbitMQ, проводки и пересобираемую проекцию. [Разбор реализации](architecture/cases/sdia/payment-platform.md) · [Маршрут от лабораторной до кода SDIA](architecture/cases/sdia/README.md)
 
 Проект собирается под Java 17: см. [pom.xml](../../pom.xml). В конспектах отдельно помечены возможности новых версий Java.
 
 ## Повторение перед собеседованием
 
-[Сквозные разборы](interview-cases.md) связывают вопросы о Java, SQL, доставке и выкатке. Выбирай их, когда уже можешь коротко объяснить отдельные механизмы.
+[Сквозные разборы](../interview/scenarios/cross-topic-reviews.md) связывают вопросы о Java, SQL, доставке и выкатке. Выбирай их, когда уже можешь коротко объяснить отдельные механизмы.
 
 Начни с блока, где труднее всего ответить без подсказки. Для Java-бэкенда удобно чередовать темы, чтобы в одной сессии встретились код, механизм и производственный сценарий.
 
 | Если есть 20 минут | Что объяснить вслух |
 | --- | --- |
-| [Java Core](java/language.md#передача-параметров-и-выбор-метода) и [Stream API](java/streams.md#самопроверка) | Как выбирается перегрузка, сколько элементов обработает поток и где возникнет ошибка с дубликатами |
-| [JVM](java/jvm.md#самопроверка) и [асинхронность](java/async.md#самопроверка) | Что отличает ожидание зависимости от работы GC и почему полный пул снижает пропускную способность |
-| [JPA](spring/jpa.md#самопроверка) и [PostgreSQL](data/postgresql/diagnostics.md#самопроверка) | Когда виден SQL, где проверяется версия строки и как найти блокирующую транзакцию |
-| [HTTP](architecture/communications.md#самопроверка) и [доставка событий](messaging/delivery-patterns.md#самопроверка) | Что произойдёт после тайм-аута платежа или сбоя между commit и ACK |
+| [Java Core](java/language/README.md#передача-параметров-и-выбор-метода) и [Stream API](java/collections/streams.md#самопроверка) | Как выбирается перегрузка, сколько элементов обработает поток и где возникнет ошибка с дубликатами |
+| [JVM](java/jvm/README.md#самопроверка) и [асинхронность](java/concurrency/task-execution.md#самопроверка) | Что отличает ожидание зависимости от работы GC и почему полный пул снижает пропускную способность |
+| [JPA](spring/persistence/README.md#самопроверка) и [PostgreSQL](data/postgresql/diagnostics.md#самопроверка) | Когда виден SQL, где проверяется версия строки и как найти блокирующую транзакцию |
+| [HTTP](architecture/service-contracts/README.md#самопроверка) и [доставка событий](messaging/event-delivery/README.md#самопроверка) | Что произойдёт после тайм-аута платежа или сбоя между commit и ACK |
 
 1. Открой вопрос и дай ответ за минуту из памяти. Для кода сначала запиши ожидаемый результат, для сбоя перечисли, что уже успело сохраниться.
 2. Сверь ответ с разбором. Одной строкой запиши, что пропустил, и объясни механизм ещё раз своими словами.

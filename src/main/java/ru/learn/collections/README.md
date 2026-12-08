@@ -1,6 +1,6 @@
 # Коллекции Java
 
-[Теория и таблица выбора](../../../../../../docs/theory/java/collections.md) · [Банк вопросов по коллекциям и Stream API](../../../../../../docs/interview/advanced/collections.md)
+[Теория и таблица выбора](../../../../../../docs/theory/java/collections/README.md) · [Банк вопросов по коллекциям и Stream API](../../../../../../docs/interview/java/collections.md)
 
 ## Как выбрать коллекцию
 
@@ -19,8 +19,8 @@
 
 ### Контракты, которые меняют выбор
 
-- Для хеш-коллекций `equals` и `hashCode` должны быть согласованы. Поля, по которым ключ сравнивается и хешируется, должны оставаться стабильными. Для `TreeSet` и `TreeMap` нулевой результат сравнения означает тот же элемент или ключ. [Контракты Set, Map и HashMap](../../../../../../docs/theory/java/collections.md#set-и-map-какой-порядок-нужен)
-- `subList`, `keySet` и `subMap` дают связанные представления. `List.copyOf`, `Set.copyOf` и `Map.copyOf` фиксируют состав и запрещают изменения через результат, сохраняя ссылки на сами элементы. Фабрики `List.of`, `Set.of`, `Map.of` запрещают `null`. `Set.of` отвергает дубликаты, `Map.of` отвергает повторяющиеся ключи. [Копии, представления и итераторы](../../../../../../docs/theory/java/collections.md#копия-представление-и-изменение-при-обходе)
+- Для хеш-коллекций `equals` и `hashCode` должны быть согласованы. Поля, по которым ключ сравнивается и хешируется, должны оставаться стабильными. Для `TreeSet` и `TreeMap` нулевой результат сравнения означает тот же элемент или ключ. [Контракты Set, Map и HashMap](../../../../../../docs/theory/java/collections/README.md#set-и-map-какой-порядок-нужен)
+- `subList`, `keySet` и `subMap` дают связанные представления. `List.copyOf`, `Set.copyOf` и `Map.copyOf` фиксируют состав и запрещают изменения через результат, сохраняя ссылки на сами элементы. Фабрики `List.of`, `Set.of`, `Map.of` запрещают `null`. `Set.of` отвергает дубликаты, `Map.of` отвергает повторяющиеся ключи. [Копии, представления и итераторы](../../../../../../docs/theory/java/collections/README.md#копия-представление-и-изменение-при-обходе)
 - `Collections.sort`, `reverse`, `shuffle` и `binarySearch` работают с коллекциями через статические методы. Перед `binarySearch` отсортируй список по тому же сравнению, а для повторных поисков по индексу используй список с быстрым произвольным доступом. [API Collections](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collections.html)
 - `WeakHashMap` хранит ключи через слабые ссылки. Запись может исчезнуть после сборки ключа, если он больше недостижим вне слабых ссылок. `IdentityHashMap` сравнивает ссылки по `==`, что полезно при обходе графа объектов. `Hashtable`, `Vector` и `Stack` встречаются в старых API. [WeakHashMap](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/WeakHashMap.html) · [IdentityHashMap](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/IdentityHashMap.html) · [VectorDemo](VectorDemo.java)
 - Примеры компилируются для Java 17. С Java 21 последовательный порядок выражают `SequencedCollection`, `SequencedSet` и `SequencedMap`. Эти интерфейсы дают доступ к обоим концам и обратное представление `reversed()`. [Sequenced Collections в Java 21](https://docs.oracle.com/en/java/javase/21/core/creating-sequenced-collections-sets-and-maps.html)

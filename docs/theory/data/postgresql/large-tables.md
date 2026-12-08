@@ -1,6 +1,6 @@
 # Большие таблицы PostgreSQL: секции, BRIN и цена изменения строки
 
-[Хранилища](../README.md) · [Планы и составные индексы](performance.md) · [Реплики и VACUUM](recovery.md) · [XID и freeze](xid-freeze.md)
+[Все темы PostgreSQL](README.md) · [Планы и составные индексы](indexes-and-query-plans.md) · [Реплики и VACUUM](recovery.md) · [XID и freeze](xid-freeze.md)
 
 ## Выбор зависит от работы, которую нужно убрать
 

@@ -14,7 +14,7 @@
 
 Открой `WalletOutboxTest.committedRequestSurvivesBeforeSendAndInboxAbsorbsRetryAfterBrokerAck`. Найди место, где отправка уже произошла, но тест намеренно завершает попытку исключением. Ответь, какую запись relay прочитает снова и какой ID сохранится у повторной публикации. Затем найди, где `WalletLedger.applyOnce()` изменяет баланс в той же транзакции, что и inbox.
 
-[Тест Outbox](../../../src/test/java/ru/learn/delivery/WalletOutboxTest.java) · [Тест Inbox](../../../src/test/java/ru/learn/delivery/WalletLedgerTest.java) · [Исходный практикум](../spring-postgres-outbox.md)
+[Тест Outbox](../../../src/test/java/ru/learn/delivery/WalletOutboxTest.java) · [Тест Inbox](../../../src/test/java/ru/learn/delivery/WalletLedgerTest.java) · [Исходный практикум](../spring-and-postgresql/README.md)
 
 В SDIA есть ещё одна защита. Inbox распознаёт тот же `eventId`, а уникальная запись `(operation_id, kind)` защищает денежную проводку даже от двух сообщений, описывающих один эффект. [Бизнес-ключ проводки](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/main/resources/db/migration/V2__module2.sql#L37)
 

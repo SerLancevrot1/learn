@@ -2,17 +2,19 @@
 
 Открой сессию, поставь таймер и отвечай вслух. Для теории за 60–90 секунд назови механизм, приведи пример и обозначь границу гарантии. Для задачи сначала проговори ожидаемый результат, затем запусти проверку.
 
-[Конспекты](docs/theory/README.md) · [Практикум собеседований](docs/labs/spring-postgres-outbox.md) · [Все лабораторные](docs/labs/README.md)
+[Вопросы и задачи по темам](docs/interview/README.md) · [Конспекты](docs/theory/README.md) · [Практикум собеседований](docs/labs/spring-and-postgresql/README.md) · [Все лабораторные](docs/labs/README.md)
 
 Для короткой тренировки открой [маршрут повторения по конспектам](docs/theory/README.md#повторение-перед-собеседованием). В каждом блоке есть вопросы с раскрываемыми ответами.
 
-Для повторного интервью на Java Tech Lead пройди 20 занятий по наблюдаемости, Nginx, PostgreSQL, Spring и JPA, Kafka, Outbox и OAuth. [Расписание на четыре недели](docs/interview/tech-lead.md#расписание-на-четыре-недели)
+Для повторного интервью на Java Tech Lead пройди 20 занятий по наблюдаемости, Nginx, PostgreSQL, Spring и JPA, Kafka, Outbox и OAuth. [Расписание на четыре недели](docs/interview/tech-lead/README.md#расписание-на-четыре-недели)
 
-Для вопросов о нагрузочном тестировании разбери [k6, профили нагрузки и диагностику под нагрузкой](docs/theory/operations/k6.md#вопросы-на-собеседовании).
+Для вопросов о нагрузочном тестировании разбери [k6, профили нагрузки и диагностику под нагрузкой](docs/theory/operations/load-testing/README.md#вопросы-на-собеседовании).
 
-Для вопросов о межсервисных вызовах пройди [12 вопросов по gRPC](docs/theory/architecture/grpc.md#вопросы-на-собеседовании) и [практикум с двумя сервисами](docs/labs/grpc/README.md).
+Для вопросов о межсервисных вызовах пройди [12 вопросов по gRPC](docs/theory/architecture/grpc/README.md#вопросы-на-собеседовании) и [практикум с двумя сервисами](docs/labs/grpc/README.md).
 
 Перед пробным интервью пройди [ситуационные задачи с меняющимися вводными](docs/interview/scenarios/README.md). Отдельно оцени первое решение и способность сохранить гарантию после уточнения.
+
+Для [system design](docs/interview/architecture/system-design-practice.md) есть сценарий на 45 минут с оценками и разбором отказа. Для разговора о команде подготовь свои примеры по [15 вопросам о руководстве людьми](docs/interview/people-leadership/README.md).
 
 ## Банк вопросов
 
@@ -20,19 +22,19 @@
 
 | Тема | Вопросов | Что отработать |
 | --- | ---: | --- |
-| [Git: вопросы с вариантами ответа](docs/interview/base/git.md) | 30 | Индекс, ветки, fetch/pull/push, конфликты, отмена, восстановление и IntelliJ IDEA |
-| [Java Core и JVM](docs/interview/base/java.md) | 26 | Контракты типов, generics, коллекции, Stream API, память, GC и диагностика |
-| [Многопоточность и алгоритмы](docs/interview/base/concurrency-algorithms.md) | 25 | Happens-before, атомарность, executors, futures, виртуальные потоки, сложность и инварианты |
-| [Spring, JPA и тестирование](docs/interview/base/spring.md) | 24 | Контейнер, proxy, транзакции, ORM, JUnit и границы тестов |
-| [SQL и PostgreSQL](docs/interview/base/sql.md) | 23 | JOIN, NULL, оконные функции, индексы, MVCC и конкурентные изменения |
-| [Kafka, RabbitMQ и Redis](docs/interview/base/messaging.md) | 27 | Offset, ack, порядок, retry, TTL, Outbox, Inbox и CDC |
-| [MongoDB и Data Lake](docs/interview/base/data.md) | 17 | Модель документов, индексы, change streams, Parquet, снимки и backfill |
-| [HTTP, безопасность и эксплуатация](docs/interview/base/operations.md) | 34 | REST, TLS, OAuth, Docker, Kubernetes, Git, Maven, CI и диагностика |
-| [Архитектура и system design](docs/interview/base/design.md) | 28 | Масштаб, отказоустойчивость, распределённые данные и обсуждение опыта |
-| [BPMN и Camunda](docs/interview/base/bpmn.md) | 18 | Выбор движка, Camunda 7 и 8, повтор job, корреляция, компенсации и миграция |
-| [SOLID и паттерны проектирования](docs/interview/base/patterns.md) | 26 | Все 23 паттерна GoF, примеры применения и цена абстракций |
+| [Git: вопросы с вариантами ответа](docs/interview/git/README.md) | 30 | Индекс, ветки, fetch/pull/push, конфликты, отмена, восстановление и IntelliJ IDEA |
+| [Java Core и JVM](docs/interview/java/core.md) | 26 | Контракты типов, generics, коллекции, Stream API, память, GC и диагностика |
+| [Многопоточность и алгоритмы](docs/interview/java/concurrency-and-algorithms.md) | 25 | Happens-before, атомарность, executors, futures, виртуальные потоки, сложность и инварианты |
+| [Spring, JPA и тестирование](docs/interview/spring/basics.md) | 24 | Контейнер, proxy, транзакции, ORM, JUnit и границы тестов |
+| [SQL и PostgreSQL](docs/interview/data/sql-basics.md) | 23 | JOIN, NULL, оконные функции, индексы, MVCC и конкурентные изменения |
+| [Kafka, RabbitMQ и Redis](docs/interview/messaging/basics.md) | 27 | Offset, ack, порядок, retry, TTL, Outbox, Inbox и CDC |
+| [MongoDB и Data Lake](docs/interview/data/storage-basics.md) | 17 | Модель документов, индексы, change streams, Parquet, снимки и backfill |
+| [HTTP, безопасность и эксплуатация](docs/interview/operations/basics.md) | 34 | REST, TLS, OAuth, Docker, Kubernetes, Git, Maven, CI и диагностика |
+| [Архитектура и system design](docs/interview/architecture/basics.md) | 28 | Масштаб, отказоустойчивость, распределённые данные и обсуждение опыта |
+| [BPMN и Camunda](docs/interview/workflows/README.md) | 18 | Выбор движка, Camunda 7 и 8, повтор job, корреляция, компенсации и миграция |
+| [SOLID и паттерны проектирования](docs/interview/architecture/patterns-basics.md) | 26 | Все 23 паттерна GoF, примеры применения и цена абстракций |
 
-[Java Collections](docs/theory/java/collections.md) · [Практикум с решениями и мини-собеседованием](src/main/java/ru/learn/collections/README.md) · [CompletableFuture: вопросы и разбор кода](docs/theory/java/completable-future.md)
+[Java Collections](docs/theory/java/collections/README.md) · [Практикум с решениями и мини-собеседованием](src/main/java/ru/learn/collections/README.md) · [CompletableFuture: вопросы и разбор кода](docs/theory/java/concurrency/completable-future.md)
 
 ## Как работать с ответами
 
@@ -88,7 +90,7 @@
 
 **Память.** Если после уборки память возвращается к одному уровню, возможно, временных объектов просто много. Если занятый объём после уборки продолжает расти при той же нагрузке, выясни, кто удерживает старые объекты.
 
-[Java Core и JVM](docs/interview/base/java.md) · [Многопоточность](docs/interview/base/concurrency-algorithms.md)
+[Java Core и JVM](docs/interview/java/core.md) · [Многопоточность](docs/interview/java/concurrency-and-algorithms.md)
 
 </details>
 
@@ -114,7 +116,7 @@
 
 **JPA.** Один запрос загрузил 10 заказов, а затем каждый отдельно загрузил товары. Это 11 запросов. Проверь число запросов по SQL-логу. Для постраничной выдачи можно сначала выбрать ID заказов страницы, потом загрузить их товары.
 
-[Spring и PostgreSQL на практике](docs/labs/spring-postgres-outbox.md) · [SQL и транзакции](docs/interview/base/sql.md)
+[Spring и PostgreSQL на практике](docs/labs/spring-and-postgresql/README.md) · [SQL и транзакции](docs/interview/data/sql-basics.md)
 
 </details>
 
@@ -140,7 +142,7 @@
 
 **Повтор запроса и кеш.** Если под одним ID сначала пришло 100, а потом 200, API вернёт конфликт. Сравни сумму с первой заявкой и не меняй её. TTL задаёт срок жизни ключа, а вытеснение может удалить его раньше, чтобы освободить память.
 
-[Лабораторная по кошельку](docs/labs/spring-postgres-outbox.md#кошелёк-outbox-kafka-и-inbox) · [Брокеры и Redis](docs/interview/base/messaging.md)
+[Лабораторная по кошельку](docs/labs/spring-and-postgresql/README.md#кошелёк-outbox-kafka-и-inbox) · [Брокеры и Redis](docs/interview/messaging/basics.md)
 
 </details>
 
@@ -164,7 +166,7 @@
 
 **SQL.** Оставь только успешные заказы и пронумеруй их отдельно для каждого клиента, начиная с самого свежего. Добавь к сортировке ID на случай одинаковой даты. Затем соедини клиентов с заказом номер 1 через `LEFT JOIN`. Условие `rn = 1` поставь в `ON`, чтобы клиент без заказа не исчез.
 
-[Решение на Java](src/main/java/ru/learn/leet/code/easy/LongestSubstringWithoutRepeatingCharacters.java) · [SQL](docs/interview/base/sql.md)
+[Решение на Java](src/main/java/ru/learn/leet/code/easy/LongestSubstringWithoutRepeatingCharacters.java) · [SQL](docs/interview/data/sql-basics.md)
 
 </details>
 
@@ -190,7 +192,7 @@
 
 **Отчёт.** Если вчерашние продажи пришли сегодня, пересчитай вчера. Сначала собери и проверь новые файлы, потом переключи указатель на готовый набор. Старые файлы сохраняй, пока ими пользуются начатые запросы.
 
-[Эксплуатация](docs/interview/base/operations.md) · [MongoDB и Data Lake](docs/interview/base/data.md)
+[Эксплуатация](docs/interview/operations/basics.md) · [MongoDB и Data Lake](docs/interview/data/storage-basics.md)
 
 </details>
 
@@ -217,7 +219,7 @@
 
 **Выкладка и рассказ.** Сначала обнови читателей, чтобы они понимали оба формата, потом обнови отправителей. На собеседовании опиши тест своими словами: «Я остановил отправителя после подтверждения Kafka. После повтора в Kafka было две записи, а в БД деньги добавились один раз».
 
-[Кейсы system design](docs/interview/base/design.md) · [Лабораторная](docs/labs/spring-postgres-outbox.md#кошелёк-outbox-kafka-и-inbox)
+[Кейсы system design](docs/interview/architecture/basics.md) · [Лабораторная](docs/labs/spring-and-postgresql/README.md#кошелёк-outbox-kafka-и-inbox)
 
 </details>
 
