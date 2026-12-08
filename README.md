@@ -12,6 +12,7 @@
 | Выбрать микросервисный паттерн и проверить отказ | [Каталог паттернов](docs/theory/architecture/patterns/README.md) · [Практикум без Docker](docs/labs/dependency-policy.md) |
 | Научиться пользоваться Git и понимать кнопки IDEA | [Теория](docs/theory/engineering/git.md) · [Лабораторные](docs/labs/git/README.md) · [30 вопросов с ответами](docs/interview/base/git.md) |
 | Подключить технологию в Java-проект | Гайды для начинающих по [MongoDB](docs/theory/data/mongodb.md#гайд-для-начинающих), [Data Lake](docs/theory/data/data-lake.md#гайд-для-начинающих), [Redis](docs/theory/data/redis-and-caching.md#гайд-для-начинающих) и [Camunda](docs/theory/workflows/camunda.md#гайд-для-начинающих) |
+| Посмотреть, как сервисы общаются по gRPC | [Теория и вопросы](docs/theory/architecture/grpc.md) · [Два Java-сервиса без Docker](docs/labs/grpc/README.md) |
 | Запустить пример или стенд | [Лабораторные и практикумы](docs/labs/README.md) |
 | Порешать задачи на Java | [Коллекции](src/main/java/ru/learn/collections/README.md) · [Stream API](src/main/java/ru/learn/stream/api/README.md) · [CompletableFuture](src/main/java/ru/learn/cuncurrent/async/README.md) · [Дженерики](src/main/java/ru/learn/generic/README.md) · [Многопоточность](src/main/java/ru/learn/cuncurrent/README.md) |
 | Разобрать реактивный сервис на уровне Tech Lead | [Границы WebFlux: пул, отмена, backpressure](docs/theory/spring/reactive-boundaries.md) · [Самостоятельный практикум Reactor](reactor-demo/README.md) |

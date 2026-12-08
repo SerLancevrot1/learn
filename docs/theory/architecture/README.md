@@ -11,6 +11,7 @@
 | Аудит кода, архитектурные драйверы, C4 и ADR | [Процесс системного дизайна](design-process.md) |
 | Bounded context, карта контекстов, данные, Spring Modulith и ArchUnit | [Границы системы](domain-boundaries.md) |
 | Команды, события, REST и gRPC, дедлайны, HTTP-кеш и совместимость API | [Коммуникации и контракты](communications.md) |
+| gRPC, Protobuf, четыре формы RPC, выбор транспорта и вопросы | [gRPC между сервисами](grpc.md) · [Практикум](../../labs/grpc/README.md) |
 | RPC и неоднозначный исход, опрос, SSE/WebSocket, согласованный снимок и возобновление | [Сетевой контракт в работе](service-protocols.md) |
 | Keyset, формат курсора, конкурентные изменения и согласованный снимок | [Пагинация API](pagination-contracts.md) |
 | Архитектурные стили, монолит и микросервисы, Saga, CQRS, миграции | [Архитектура сервисов](service-architecture.md) |

@@ -10,6 +10,7 @@
 | Git bisect: регрессия с непроверяемой версией | [Разбор с кодом выхода 125 и повторной проверкой](git-bisect-evidence.md) |
 | Redis, Kafka, RabbitMQ, MongoDB и Data Lake через тесты | [Практикум по внешним сервисам](../../LABS.md) |
 | Spring proxy, транзакции PostgreSQL и доставка событий | [Spring, PostgreSQL и Outbox/Inbox](spring-postgres-outbox.md) |
+| gRPC между сервисами: unary, streaming, статусы и дедлайн | [Сервис заказов и склад на Java без Docker](grpc/README.md) |
 | Совместимость двух версий, backfill, откат данных и Outbox | [Миграция суммы возврата](refund-schema-rollout.md) |
 | Java: volatile-снимок, очередь и конкурентная карта | [Четыре опыта без Docker](java-concurrency-invariants.md) |
 | Hikari и JDBC: очередь пула против блокировки строки | [Три опыта на H2](database-wait-layers.md) |

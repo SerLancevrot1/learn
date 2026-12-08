@@ -54,7 +54,69 @@ Kafka сохраняет порядок журнала **внутри парти
 
 ### 7.2. Транзакции Kafka
 
-Начни транзакцию, запиши результаты в Kafka, добавь исходные offsets, затем commit. При abort читатель `read_committed` не получает отменённые записи; открытая транзакция может задержать видимость более поздних записей в той же партиции. **Внешняя БД или HTTP не входят в эту границу.** Для БД сохрани признак обработки и эффект в одной транзакции, offset подтверди после её commit. Для публикации после записи в БД используй [Outbox](delivery-patterns.md#9-outbox-и-cdc). Для внешнего вызова заранее выясни контракт идемпотентности и сверки при неизвестном исходе. [Гарантии в документации Kafka](https://kafka.apache.org/44/design/design/).
+**Транзакция Kafka объединяет записи в нескольких партициях одного кластера и, при необходимости, offsets входной consumer group в один commit.** Читатели с `isolation.level=read_committed` получают подтверждённые транзакционные записи и обычные записи.
+
+- **Атомарная публикация.** Сервис пишет заказ в `orders` и аудит в `order-audit`. Если вторая отправка ломается, abort скрывает первую запись от читателей с `read_committed`.
+- **Consume → transform → produce.** Worker читает заказ с offset `42`, публикует результат и сохраняет для группы позицию `43` в той же транзакции. При падении до commit результат остаётся невидимым для `read_committed`, а позиция группы остаётся прежней. После успешного commit доступны результат и новый прогресс группы. Тело обработчика может исполниться повторно.
+
+| Граница эффекта | Как обеспечить согласованность |
+| --- | --- |
+| Kafka → Kafka в одном кластере | Выход и прогресс входной группы в одной Kafka-транзакции. Для Kafka Streams применяется тот же принцип, включая [состояние топологии](kafka-streams-and-contracts.md). |
+| Kafka → PostgreSQL | Inbox и бизнес-изменение в одной транзакции БД, commit offset после commit БД. [Идемпотентный consumer и Inbox](delivery-patterns.md#8-идемпотентный-consumer-и-inbox). |
+| PostgreSQL → Kafka | Бизнес-изменение и запись события в одной транзакции БД, затем публикация через relay или CDC. Повторы обрабатываются по ID события. [Outbox и CDC](delivery-patterns.md#9-outbox-и-cdc). |
+| Kafka → HTTP | Ключ идемпотентности на стороне получателя и способ проверить результат при тайм-ауте. |
+
+#### Что происходит у брокера
+
+1. **Инициализация.** По `transactional.id` клиент находит transaction coordinator. В `initTransactions()` координатор разрешает состояние предыдущей транзакции с тем же ID и выдаёт producer ID (`PID`) и `epoch`. Epoch позволяет отклонять запросы прежнего экземпляра producer. Поэтому одновременно работающим producer нужны разные ID, а замене того же логического producer можно назначить прежний ID.
+2. **Запись.** После `beginTransaction()` вызовы `send()` добавляют записи в журналы целевых партиций. Координатор отслеживает участвующие партиции и хранит метаданные в реплицируемом топике `__transaction_state`. Если вызван `sendOffsetsToTransaction()`, group coordinator записывает ожидающие фиксации offsets в партицию `__consumer_offsets`. Эта партиция также участвует в транзакции.
+3. **Завершение.** По `commitTransaction()` или `abortTransaction()` координатор сохраняет решение в журнале транзакций и отправляет лидерам участвующих партиций запрос на запись маркера `COMMIT` или `ABORT`. Маркер распространяется вместе с журналом. При смене координатора брокер может продолжить завершение по сохранённому состоянию.
+4. **Чтение.** Откат оставляет уже записанные данные в журнале до их обычного удаления политиками хранения. `read_uncommitted` может вернуть эти записи, а `read_committed` пропускает их по метаданным об отменённых транзакциях. Приложение не получает служебные маркеры. Пока исход транзакции не стабилен, чтение ограничивает [Last Stable Offset](#read-committed-молчит-хотя-в-топик-продолжают-писать).
+
+[Протокол транзакций, KIP-98](https://cwiki.apache.org/confluence/spaces/KAFKA/pages/66854913/KIP-98%2B-%2BExactly%2BOnce%2BDelivery%2Band%2BTransactional%2BMessaging) · [Проверка членства в группе, KIP-447](https://cwiki.apache.org/confluence/spaces/KAFKA/pages/103093950/KIP-447%2BProducer%2Bscalability%2Bfor%2Bexactly%2Bonce%2Bsemantics).
+
+#### Как использовать Java API
+
+Задай producer `transactional.id`. Эта настройка требует идемпотентного режима. Настрой у входного consumer `enable.auto.commit=false`, а у читателей транзакционных топиков, включая входной consumer при транзакционном источнике, — `isolation.level=read_committed`. Подпиши входной consumer через `subscribe`, чтобы он участвовал в группе. Перед первой транзакцией один раз вызови `producer.initTransactions()`.
+
+В примере `consumer` и `producer` работают с ключами и значениями типа `String`. Одна транзакция охватывает пакет из одного `poll()`.
+
+```java
+var records = consumer.poll(Duration.ofMillis(500));
+if (!records.isEmpty()) {
+    var offsets = new HashMap<TopicPartition, OffsetAndMetadata>();
+    producer.beginTransaction();
+    for (var record : records) {
+        producer.send(new ProducerRecord<>("orders.processed", record.key(),
+                "processed:" + record.value()));
+        var partition = new TopicPartition(record.topic(), record.partition());
+        offsets.put(partition, new OffsetAndMetadata(record.offset() + 1));
+    }
+    producer.sendOffsetsToTransaction(offsets, consumer.groupMetadata());
+    producer.commitTransaction();
+}
+```
+
+Здесь обрабатывается весь пакет последовательно. Offset хранит следующую позицию **для каждой партиции**. Если `42` и `44` обработаны, а `43` ещё нет, безопасная позиция равна `43` при условии, что выход для `44` тоже не фиксируется этой транзакцией. Отдельные `commitSync()` и `commitAsync()` обходят общую границу. Для атомарной публикации без входного consumer достаточно `beginTransaction()` → `send()` → `commitTransaction()`.
+
+| Сбой | Действие |
+| --- | --- |
+| Ошибка обработки или другая ошибка, после которой API допускает abort | Вызови `abortTransaction()`. Перед повтором верни локальную позицию consumer к началу отменённого пакета на всё ещё назначенных партициях либо пересоздай consumer с той же группой и возобновись с сохранённых offsets. `poll()` уже сдвинул локальную позицию. |
+| Группа отклонила offsets из-за устаревшего членства (`CommitFailedException`) | Отмени транзакцию. Продолжи обработку после восстановления актуального назначения партиций. |
+| `ProducerFencedException` или другая фатальная ошибка producer | Закрой producer. При fencing проверь, кто владеет `transactional.id`, прежде чем снова создавать producer с этим ID. |
+| `commitTransaction()` завершился `TimeoutException` | Commit уже мог быть принят. Повтори тот же вызов в пределах бюджета либо закрой producer. Для Kafka → Kafka после переинициализации возобновись с подтверждённых offsets группы. Для публикации без входной группы учитывай возможный ранее успешный commit при повторе команды. |
+
+`commitTransaction()` дожидается отправок и выдаёт ошибку при неуспешной отправке из этой транзакции. Время открытой транзакции ограничивает `transaction.timeout.ms`, верхний предел задаёт брокер через `transaction.max.timeout.ms`. Время блокировки `commitTransaction()` ограничивает `max.block.ms`, а интервал между вызовами `poll()` — `max.poll.interval.ms`. Подбирай размер пачки так, чтобы обработка и commit укладывались в эти ограничения. Длинные транзакции задерживают чтение через LSO, а частые мелкие транзакции увеличивают долю запросов к координатору и маркеров.
+
+[KafkaProducer API](https://kafka.apache.org/39/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html) · [Настройки producer](https://kafka.apache.org/39/configuration/producer-configs/) · [Настройки consumer](https://kafka.apache.org/39/configuration/consumer-configs/) · [Настройки брокера](https://kafka.apache.org/39/configuration/broker-configs/).
+
+#### Как использовать Spring Kafka
+
+- В Spring Boot задай `spring.kafka.producer.transaction-id-prefix` с уникальным префиксом на экземпляр приложения. Для потребителей транзакционных топиков задай `spring.kafka.consumer.isolation-level=read_committed`, для транзакционного контейнера — `spring.kafka.consumer.enable-auto-commit=false`.
+- Для отдельной публикации используй `KafkaTemplate.executeInTransaction(...)`. В проекте [AtomicOrderPublisher](../../../src/main/java/ru/learn/kafka/transactions/AtomicOrderPublisher.java) так пишет заказ и аудит в одной транзакции.
+- Для Kafka → Kafka подключи `KafkaTransactionManager` к listener container. Контейнер открывает транзакцию перед listener, `KafkaTemplate.send()` в этой обработке использует тот же транзакционный producer, а после успешного возврата контейнер добавляет offsets и делает commit. Вызов `executeInTransaction()` внутри listener откроет отдельную транзакцию для этих отправок и лишит их общего commit с входными offsets. Исключение должно дойти до контейнера, чтобы тот откатил транзакцию и применил политику повторной обработки. Смотри `exactlyOnceKafkaListenerContainerFactory` в [KafkaListenerConfiguration](../../../src/main/java/ru/learn/kafka/KafkaListenerConfiguration.java).
+
+[Транзакции в Spring Kafka 3.3](https://docs.spring.io/spring-kafka/reference/3.3/kafka/transactions.html) · [Exactly-once в listener container](https://docs.spring.io/spring-kafka/reference/3.3/kafka/exactly-once.html).
 
 ### Разбор гарантий доставки Kafka
 
@@ -62,11 +124,13 @@ Kafka сохраняет порядок журнала **внутри парти
 
 ### Разбор транзакций Kafka
 
-В [KafkaExactlyOnceIntegrationTest](../../../src/test/java/ru/learn/kafka/KafkaExactlyOnceIntegrationTest.java) сопоставь abort и последующий повтор с поведением читателя. В [AtomicOrderPublisherIntegrationTest](../../../src/test/java/ru/learn/kafka/transactions/AtomicOrderPublisherIntegrationTest.java) объясни, что должно быть видно из двух целевых топиков после commit и abort. Запуск из корня: `.\mvnw.cmd '-Dtest=KafkaExactlyOnceIntegrationTest,AtomicOrderPublisherIntegrationTest' test`. Embedded Kafka в этих тестах не воспроизводит отказ лидера трёхброкерного кластера; для него нужен [отдельный стенд](../../labs/kafka/README.md).
+В практикуме есть три опыта на Embedded Kafka. Проверь публикацию в два топика, видимость результата после abort и повторную обработку в Spring listener. Предскажи, что прочитает каждый consumer и каким станет committed offset группы. Команда запуска и точки входа собраны в разделе [Kafka на практике — Транзакции](../../../src/main/java/ru/learn/kafka/README.md#3-транзакции). Для отказа лидера есть [отдельный трёхброкерный стенд](../../labs/kafka/README.md).
 
 ### READ COMMITTED молчит, хотя в топик продолжают писать
 
 На партиции offset 40 завершён, транзакция открыта с 41, после неё пришла обычная запись 42. *Когда её увидит consumer с `read_committed`?* Не сейчас: видимая граница **LSO** (last stable offset, здесь следующая позиция 41) стоит у первой открытой транзакции. Даже запись 42, которая сама не входит в эту транзакцию, ждёт движения границы в этой партиции.
+
+В терминах `KafkaConsumer.endOffsets()` LSO — **исключающая** граница. Consumer может получить записи с offsets меньше LSO. LSO равен минимуму из high watermark и offset первой записи незавершённой транзакции. Если незавершённых транзакций нет, LSO равен high watermark.
 
 | Граница | Что измеряем | Что не следует из числа |
 | --- | --- | --- |
@@ -77,6 +141,64 @@ Kafka сохраняет порядок журнала **внутри парти
 После commit транзакции оба результата могут стать видимы; после abort её запись пропускается, обычная 42 становится видна. Не переключай в `read_uncommitted` ради нулевого lag: это меняет контракт и допускает отменённые записи. Сопоставь возраст самой старой открытой транзакции, позицию LSO, реплицированный хвост и время до бизнес-результата. Метрика fetch lag у `read_committed` может измерять до LSO и скрыть свежесть, если смотрят только клиентский график.
 
 **Практика:** в [KafkaExactlyOnceIntegrationTest](../../../src/test/java/ru/learn/kafka/KafkaExactlyOnceIntegrationTest.java) метод `openTransactionDelaysVisibilityOfLaterNonTransactionalRecord` воспроизводит окно на Embedded Kafka. Предскажи два результата до завершения и после, затем объясни, когда добавление consumer не ускорит чтение. **Ответ:** «Проверю, ждём ли мы данных до LSO или бизнес-обработки после fetch. Увеличение пула не закроет чужую открытую транзакцию». [Kafka 4.4: KafkaConsumer и endOffsets](https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html)
+
+### Вопросы о транзакциях Kafka на собеседовании
+
+<details>
+<summary>Зачем нужны транзакции, если уже есть enable.idempotence=true?</summary>
+
+Идемпотентный producer распознаёт повтор того же batch при сетевом ретрае по producer ID, epoch и последовательности в партиции. Транзакция задаёт общий исход нескольких отправок и позволяет добавить offsets группы в тот же commit. Две успешные транзакции с одним `eventId` всё равно могут записать два события. За уникальность бизнес-операции отвечает приложение.
+
+</details>
+
+<details>
+<summary>send().get() вернул RecordMetadata. Потребитель уже видит запись?</summary>
+
+Подтверждена отправка конкретной записи. `read_uncommitted` может прочитать её после репликации до итогового решения. `read_committed` получит её после успешного commit, когда LSO продвинется за её offset. Abort оставит её пропущенной, даже если `send()` ранее завершился успешно.
+
+</details>
+
+<details>
+<summary>В одной транзакции записали два топика. Получит ли consumer обе записи в одном poll()?</summary>
+
+Гарантирован общий итог commit или abort. Партиции читаются независимо, маркеры могут стать видимы в разное время, а `poll()` ограничен объёмом выдачи и назначением партиций. Если приложению нужно применить оба события вместе, спроектируй этот контракт явно, например передай оба изменения в одном сообщении.
+
+</details>
+
+<details>
+<summary>Offset группы был 42. Обработчик отправил результат и упал, так и не вызвав commit. Что будет после восстановления?</summary>
+
+После разрешения открытой транзакции группа возобновит чтение с `42`. Повтор может записать новый результат в журнал, а `read_committed` пропустит результат отменённой попытки. Если первая попытка уже успела списать деньги через HTTP, повтор может вызвать списание снова. Платёжный API должен узнавать тот же ключ операции.
+
+</details>
+
+<details>
+<summary>Почему после запуска второй реплики появился ProducerFencedException? Как здесь связан rebalance?</summary>
+
+Проверь, не получили ли два активных producer одинаковый `transactional.id`. Инициализация нового экземпляра с этим ID делает старый epoch недействительным. При rebalance данные из `consumer.groupMetadata()` позволяют group coordinator отклонить попытку закоммитить входные offsets со старым членством в группе.
+
+</details>
+
+<details>
+<summary>Producer продолжает писать, consumer с read_committed ничего не получает. Что проверить?</summary>
+
+Сравни LSO и high watermark по проблемным партициям, затем проверь возраст старейшей незавершённой транзакции и ошибки её producer. Если LSO отстал, даже более поздние обычные записи ждут завершения транзакции. Если границы совпадают, исследуй назначение партиций, позицию consumer и обработку после `poll()`.
+
+</details>
+
+<details>
+<summary>commitTransaction() выбросил TimeoutException. Можно сразу сделать abort и отправить данные заново?</summary>
+
+Брокер мог сохранить решение о commit, даже если клиент не дождался ответа. Java API допускает повтор того же `commitTransaction()` или закрытие producer. После восстановления Kafka → Kafka опирайся на committed offset группы. При публикации без входного offset повтор бизнес-команды требует защиты от дубля.
+
+</details>
+
+<details>
+<summary>Spring сначала закоммитил PostgreSQL, а commit Kafka упал. Что произойдёт?</summary>
+
+Изменение в PostgreSQL уже сохранено. Синхронизация двух Spring transaction managers задаёт порядок двух commit, поэтому процесс может упасть между ними. Для обработки входного события inbox позволяет безопасно пережить повтор, а для публикации после записи в БД outbox оставляет сохранённое событие для повторной отправки.
+
+</details>
 
 ## 10. Обработка ошибок: retry, DLQ, fail-fast
 

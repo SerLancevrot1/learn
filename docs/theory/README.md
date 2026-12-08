@@ -17,7 +17,7 @@
 | [Алгоритмы](algorithms/README.md) | Структуры данных, приёмы решения и задачи |
 | [Базы данных и кеши](data/README.md) | SQL, диагностика PostgreSQL, Redis, MongoDB и Data Lake |
 | [Брокеры и доставка событий](messaging/README.md) | Kafka, RabbitMQ, Inbox, Outbox и CDC |
-| [Архитектура и system design](architecture/README.md) | Требования, границы, [микросервисные паттерны](architecture/patterns/README.md), масштабирование и кейсы |
+| [Архитектура и system design](architecture/README.md) | Требования, границы, [gRPC](architecture/grpc.md), [микросервисные паттерны](architecture/patterns/README.md), масштабирование и кейсы |
 | [BPMN и Camunda](workflows/README.md) | Модели процессов, движки, задания и повторная обработка |
 | [Безопасность](security/README.md) | TLS, mTLS, OAuth 2.0, OIDC и Spring Security |
 | [Эксплуатация](operations/README.md) | Docker, Kubernetes, метрики, логи, трассировки и алерты |

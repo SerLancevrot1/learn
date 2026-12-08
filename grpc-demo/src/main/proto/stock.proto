@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package learn.grpc.v1;
+
+option java_package = "ru.learn.grpc.contract";
+option java_multiple_files = true;
+
+service OrderService {
+  rpc CheckAvailability(CheckAvailabilityRequest) returns (CheckAvailabilityResponse);
+}
+
+service InventoryService {
+  rpc GetStock(GetStockRequest) returns (StockSnapshot);
+  rpc WatchStock(GetStockRequest) returns (stream StockSnapshot);
+}
+
+message CheckAvailabilityRequest {
+  string sku = 1;
+  int32 quantity = 2;
+}
+
+message CheckAvailabilityResponse {
+  string sku = 1;
+  int32 requested = 2;
+  int32 available = 3;
+  bool can_fulfill = 4;
+}
+
+message GetStockRequest {
+  string sku = 1;
+}
+
+message StockSnapshot {
+  string sku = 1;
+  int32 available = 2;
+  int64 revision = 3;
+}

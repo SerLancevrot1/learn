@@ -48,6 +48,8 @@ docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-se
 
 ## 3. Транзакции
 
+[Устройство транзакций и примеры Java и Spring Kafka](../../../../../../docs/theory/messaging/kafka.md#72-транзакции-kafka) · [Вопросы для собеседования](../../../../../../docs/theory/messaging/kafka.md#вопросы-о-транзакциях-kafka-на-собеседовании)
+
 ```powershell
 .\mvnw.cmd "-Dtest=AtomicOrderPublisherIntegrationTest,KafkaExactlyOnceIntegrationTest,SpringKafkaTransactionIntegrationTest" test
 ```

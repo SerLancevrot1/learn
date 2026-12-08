@@ -10,6 +10,8 @@
 
 ## Kafka
 
+[Дополнительные вопросы о транзакциях Kafka с ответами](../../theory/messaging/kafka.md#вопросы-о-транзакциях-kafka-на-собеседовании)
+
 ### 01. Чем отличаются topic, partition и consumer group?
 
 <details>
