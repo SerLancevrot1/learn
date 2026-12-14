@@ -100,6 +100,8 @@ kubectl --context $ctx -n $ns describe deployment rollout-demo
 
 ## 3. Откати шаблон и проверь путь клиента
 
+Откат меняет шаблон Deployment, а клиенту нужен снова работающий маршрут. Проверь оба результата и дождись готовности реплик.
+
 ```powershell
 kubectl --context $ctx -n $ns rollout history deployment/rollout-demo
 kubectl --context $ctx -n $ns rollout undo deployment/rollout-demo --to-revision=1

@@ -6,6 +6,8 @@
 
 ## Модель и композиция
 
+Начнём с того, как описать незавершённый результат и связать его с другими этапами. Вопросы помогают выбрать оператор по форме зависимости.
+
 ### 01. Чем отличаются Future, CompletionStage и CompletableFuture?
 
 <details>
@@ -71,6 +73,8 @@
 
 ## Ошибки, таймауты и отмена
 
+Ошибка, истечение времени ожидания и отмена меняют судьбу future в разных точках. На примерах проследи, какой этап и какой вызывающий код увидят итог.
+
 ### 08. Как ошибка проходит через цепочку?
 
 <details>
@@ -127,6 +131,8 @@ Callback оплаты и локальный дедлайн конкурирую�
 
 ## Сервисные сценарии
 
+В сервисе цепочка живёт внутри ограничения по времени, потокам и пропускной способности зависимостей. Посмотри, как это меняет выбор executor и способ чтения результата.
+
 ### 14. Почему join внутри пула может остановить прогресс?
 
 <details>
@@ -178,6 +184,8 @@ Callback оплаты и локальный дедлайн конкурирую�
 
 ### 19. Какой этап уже готов?
 
+Проследи порядок завершения источника и продолжений. Перед ответом выпиши состояние каждого этапа в указанной точке.
+
 ```java
 var name = new CompletableFuture<String>();
 var nested = completedFuture(7).thenApply(id -> name);
@@ -194,6 +202,8 @@ System.out.println(nested.isDone() + " " + flat.isDone());
 
 ### 20. Как положение fallback меняет результат?
 
+Отметь, к какому этапу относится обработчик ошибки. Затем предскажи, какой сбой попадёт в него и что получит следующий этап.
+
 ```java
 var broken = CompletableFuture.<Integer>failedFuture(new IllegalStateException());
 var first = broken.exceptionally(error -> 7).thenApply(x -> x * 2);
@@ -209,6 +219,8 @@ System.out.println(first.join() + " " + second.join());
 </details>
 
 ### 21. Какие барьеры завершатся после отказа?
+
+Сопоставь условия завершения разных барьеров. После отказа одного источника проверь состояние других этапов по отдельности.
 
 ```java
 var first = new CompletableFuture<Integer>();
@@ -230,6 +242,8 @@ System.out.println(all.isCompletedExceptionally());
 
 ### 22. Затронет ли локальный таймаут источник?
 
+Сравни результат ожидания с состоянием вычисления, которое его поставляет. Проследи обе точки до и после истечения времени.
+
 ```java
 var shared = new CompletableFuture<String>();
 var view = shared.copy().completeOnTimeout("cached", 0, MILLISECONDS);
@@ -245,6 +259,8 @@ System.out.println(shared.complete("fresh") + " " + shared.join());
 </details>
 
 ### 23. Гарантирует ли Async другой поток?
+
+Найди в примере исполнитель, которому передали продолжение. По его контракту объясни, какой поток может выполнить работу.
 
 ```java
 var source = new CompletableFuture<Integer>();
@@ -263,6 +279,8 @@ System.out.println(result.join().equals(Thread.currentThread().getName()));
 
 ### 24. Какую ошибку увидит подписчик whenComplete?
 
+У источника и обработчика завершения могут быть разные ошибки. Предскажи, что получит наблюдатель и на каком этапе.
+
 ```java
 var source = CompletableFuture.<String>failedFuture(new IllegalArgumentException("source"));
 var observed = source.whenComplete((value, error) -> {
@@ -279,6 +297,8 @@ System.out.println(observed.handle((value, error) -> error.getCause().getMessage
 </details>
 
 ### 25. Где осталась ошибка, если join прошёл успешно?
+
+Проследи цепочку до каждого читателя результата. Сравни состояние исходного этапа со значением, которое вернул join.
 
 ```java
 var root = completedFuture("ok");

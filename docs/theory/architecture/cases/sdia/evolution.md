@@ -10,6 +10,8 @@
 
 ## Хронология
 
+Хронология показывает, какое ограничение обнаружили на каждом шаге и какую часть системы пришлось изменить. По ней удобно выбрать момент для повторного эксперимента.
+
 | Этап | Что было сделано | Чем это подтверждается |
 | --- | --- | --- |
 | Исходный монолит | HTTP провайдера выполнялся внутри транзакции. При замедлении провайдера общие ресурсы checkout удерживались дольше. Проводки и доставку было сложно разбирать при пропущенных или повторных ответах. | [Разбор исходного кода](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/docs/module1/analysis.md) · [Условия и результаты нагрузки](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/docs/module1/baseline.md) |
@@ -72,6 +74,8 @@ RabbitMQ подходит при доставке задач и подтверж
 [Процедура переноса](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/scripts/module2-migration.ps1) · [Миграция статусов](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/main/resources/db/migration/V2__module2.sql#L30) · [Схемы и роли](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/infra/postgres/module2.sql) · [Теория переключения](../../design/service-extraction.md).
 
 ## Что брать за исходные данные при следующем эксперименте
+
+Для следующего опыта зафиксируй исходную версию, данные и ожидаемый результат. Их нужно сопоставить с изменением, которое проверяешь.
 
 - Старый k6 helper в `load/k6/lib/common.js` ждёт `201/502` и не подставляет обязательный заголовок `Idempotency-Key` в общий вызов создания платежа. Для сравнения с модулем 2 адаптируй генератор под `202`, отдельный ключ на намерение и GET до фактического исхода. Сам исторический замер хранится с исходными условиями. [Старый helper](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/load/k6/lib/common.js#L54) · [Текущий smoke](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/scripts/smoke.ps1)
 - Ручную Postman-коллекцию сверяй с текущими контроллерами. В файле остался пункт `/admin/reset`, которого нет в текущем `AdminController`. Пример возврата содержит ключ в теле, а действующий `RefundController` требует заголовок `Idempotency-Key`. Для прохода через актуальные endpoints бери smoke и проверяй `Location`. [Коллекция](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-reporting/postman-full-api.collection.json) · [Текущий возврат](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/main/java/com/sdia/payments/billing/internal/controller/RefundController.java#L25)

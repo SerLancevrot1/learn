@@ -1,8 +1,12 @@
 # Kafka на практике
 
+Практикум показывает путь записи от Kafka producer до её обработки и подтверждения. Ты сможешь перенести момент сбоя и сравнить, какие записи и денежные эффекты останутся после повтора.
+
 [Общий маршрут](../../../../../../LABS.md) · [Теория](../../../../../../docs/theory/messaging/kafka/README.md)
 
 ## 1. Публикация и чтение на стенде
+
+Начни с одной записи на локальном стенде. Сверь, где её отправляет Java-приложение и как её видит независимый читатель.
 
 ```powershell
 docker compose up -d --wait kafka
@@ -24,11 +28,15 @@ docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-se
 
 ### Как читать Spring-код
 
+Проследи, как Spring-приложение подключается к Kafka, где publisher отправляет запись и какой компонент её читает.
+
 - [OrderProducer](OrderProducer.java) использует `executeInTransaction` для публикации заказа. Вызов ждёт завершения транзакции. Возвращаемый future относится к отдельному `send`, а ошибки commit могут выйти из самого вызова.
 - [KafkaListenerConfiguration](KafkaListenerConfiguration.java) задаёт контейнер с ручным ack и контейнер с менеджером Kafka-транзакций.
 - [OrderListeners](OrderListeners.java) показывает обе конфигурации. Разные `groupId` позволяют каждому listener независимо обработать один и тот же вход. При исключении поведение повторной обработки зависит от настроек error handler и after-rollback processor.
 
 ## 2. Гарантии доставки
+
+В этих опытах сбой происходит до или после фиксации позиции чтения. Сравни, что получает новый consumer и сколько раз применяется бизнес-эффект.
 
 ```powershell
 .\mvnw.cmd "-Dtest=KafkaDeliveryIntegrationTest,WalletLedgerTest" test
@@ -48,6 +56,8 @@ docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-se
 
 ## 3. Транзакции
 
+Транзакция Kafka меняет видимость публикаций и позволяет связать их с позицией обработанного входа. Посмотри, что видно разным читателям после commit и abort.
+
 [Устройство транзакций и примеры Java и Spring Kafka](../../../../../../docs/theory/messaging/kafka/README.md#72-транзакции-kafka) · [Вопросы для собеседования](../../../../../../docs/theory/messaging/kafka/README.md#вопросы-о-транзакциях-kafka-на-собеседовании)
 
 ```powershell
@@ -62,6 +72,8 @@ docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-se
 Exactly-once здесь относится к атомарному Kafka → Kafka: выходные записи и offsets. Сам обработчик может исполняться несколько раз. Для изменения отдельной БД смотри [WalletLedger](../delivery/WalletLedger.java), для публикации после изменения БД — [Outbox](../../../../../../docs/theory/messaging/event-delivery/README.md#9-outbox-и-cdc).
 
 ## 4. Эксперименты перед собеседованием
+
+Возьми одну гарантию доставки и измени точку сбоя или режим чтения. В ответе отдели состояние брокера от записи, которую сделал обработчик.
 
 - Перенеси commit offset до обработки в тесте с inbox. Вызови сбой до транзакции БД и объясни, почему inbox не может восстановить уже пропущенное событие.
 - Убери передачу offset в Kafka-транзакцию, оставив публикацию результата. Перезапусти входной consumer и проверь, почему он снова читает вход с прежнего offset.

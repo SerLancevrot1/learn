@@ -6,6 +6,8 @@
 
 ## 1. Воспроизведи механизм в learn
 
+Начни с коротких тестов, которые изолируют один механизм. Их результат станет ориентиром для проверки платежа через несколько сервисов.
+
 Из корня `learn` запусти небольшие тесты с локальной БД в памяти.
 
 ```powershell
@@ -19,6 +21,8 @@
 В SDIA есть ещё одна защита. Inbox распознаёт тот же `eventId`, а уникальная запись `(operation_id, kind)` защищает денежную проводку даже от двух сообщений, описывающих один эффект. [Бизнес-ключ проводки](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/main/resources/db/migration/V2__module2.sql#L37)
 
 ## 2. Пройди один платёж по таблицам
+
+Возьми один UUID и проследи платёж в нескольких сервисах. На каждом шаге отметь, где хранится факт и что ещё может быть в пути.
 
 ### Выбери стенд и UUID
 
@@ -78,6 +82,8 @@ ROLLBACK;
 
 ### Найди ответ Billing и денежный эффект
 
+Сверь ответ Billing с локальными данными о деньгах. После этого можно отдельно объяснить, что знает оркестратор и где искать подтверждение проводки.
+
 ```powershell
 @'
 BEGIN READ ONLY;
@@ -117,6 +123,8 @@ ROLLBACK;
 
 ### Проверь, где сейчас отчёт
 
+Проверь, дошёл ли платёж до модели чтения и какие данные там уже видны. Сравни их с результатом в сервисе, который сохраняет денежный эффект.
+
 ```powershell
 @"
 SELECT position, event_id, type,
@@ -138,6 +146,8 @@ ORDER BY position;
 
 ## 3. Сравни две BPMN-модели
 
+В двух моделях одни и те же решения могут быть отражены разными шагами. Сравни, где процесс ждёт, чем продолжается и как показывает отказ.
+
 1. Через [лабораторную Camunda 8](../camunda/README.md) найди в заказе ожидание оплаты, таймер, boundary event и worker. Для раннего `PaymentReceived` открой [тест заказа](../../../src/test/java/ru/learn/interview/CamundaLabIntegrationTest.java).
 2. В SDIA открой [тест `PaymentSagaModelTest`](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-openbpm/src/test/java/com/sdia/openbpm/PaymentSagaModelTest.java#L46). До `paymentSaved` задачи провайдера нет. После корреляции появляется `provider-charge`. Только `paymentCompleted` с `SUCCEEDED` вызывает `payment.postprocess`. Сравни это с Job API лабораторной.
 3. Перейди к тесту позднего результата. Отметь на схеме прерываемый подпроцесс и две стрелки к постобработке. Затем открой [фактическую гонку HTTP и колбэка](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-openbpm/src/main/java/com/sdia/openbpm/ChargeWorker.java#L112). В какой момент проверяется, что external task ещё существует?
@@ -149,6 +159,8 @@ mvn -pl sdia-openbpm -am '-Dtest=PaymentSagaModelTest' '-Dsurefire.failIfNoSpeci
 ```
 
 ## 4. Проверь себя после чтения
+
+Вопросы ниже проверяют, можешь ли ты по одному UUID объяснить путь платежа, источник каждого факта и результат сбоя между шагами.
 
 | Ситуация | Что искать первым |
 | --- | --- |

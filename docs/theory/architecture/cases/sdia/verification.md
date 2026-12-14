@@ -10,6 +10,8 @@
 
 ## Границы гарантий
 
+Каждая гарантия относится к тому компоненту, который сохраняет запись или подтверждает переход. Сверяй наблюдение с этой границей, прежде чем делать вывод о всей операции.
+
 | Что может повториться | Ключ и механизм | Что этим защищено | От чего зависит остальное |
 | --- | --- | --- | --- |
 | HTTP создания оплаты | Мерчант + `Idempotency-Key`, хеш нормализованного запроса и уникальная запись в `accepted_payments` | Один локальный запуск для того же намерения. Другое тело под тем же ключом конфликтует. | После клиентского тайм-аута ключ должен остаться прежним. [PaymentAdmission](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-openbpm/src/main/java/com/sdia/openbpm/PaymentAdmission.java#L53) |
@@ -23,6 +25,8 @@
 
 ## Что уже проверяет учебный код learn
 
+Учебный код воспроизводит отдельные сбои в контролируемых опытах. Выбери тест по факту, который он проверяет после отказа.
+
 | Задача | Тест | Контрольная точка |
 | --- | --- | --- |
 | Откат записи Outbox вместе с запросом | [WalletOutboxTest.businessRequestAndOutboxRollBackTogether](../../../../../src/test/java/ru/learn/delivery/WalletOutboxTest.java) | После отката отсутствуют и намерение, и запись для отправки. |
@@ -34,6 +38,8 @@
 
 ## Что проверяет SDIA
 
+SDIA позволяет пройти по нескольким сервисам и сопоставить их данные. Пойми, какое свойство можно проверить только на сквозном маршруте.
+
 | Уровень | Где открыть | Что доказывает |
 | --- | --- | --- |
 | Доменное правило | [PaymentStatusTest](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/test/java/com/sdia/payments/billing/api/PaymentStatusTest.java) · [MoneyUtilTest](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/sdia-billing/src/test/java/com/sdia/payments/billing/internal/util/MoneyUtilTest.java) | Успешное состояние защищено; поздний успех допустим после ряда отказов; расчёт округляется по заданному правилу. |
@@ -44,6 +50,8 @@
 | Чистые и мигрированные данные при отказах | [Скрипт отказов](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/scripts/module2-failures.ps1) · [Протокол](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/docs/module2/failure-checks.md) · [Миграция](https://gitlab.proselyte.net/sdia-golf/sdia-golf-Maxim_s4/-/blob/f0e7ed2c3d06bbb6a0bc509f038ce4c5edb2080e/scripts/module2-migration.ps1) | Billing продолжает работу после остановки, Reporting догоняет, а записи во время пересборки остаются видимы. В протоколе есть условия и результаты конкретных прогонов. |
 
 ## Четыре упражнения с ожидаемым результатом
+
+В упражнениях возьми одну операцию и перенеси сбой на разные границы. До проверки запиши, какие факты сохранятся и какой шаг должен повториться.
 
 ### A. Провайдер подтвердил списание, Billing остановлен
 

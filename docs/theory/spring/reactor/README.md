@@ -101,6 +101,8 @@ Mono<OrderView> readOrder(long id) {
 
 ## Самопроверка
 
+Проверь границы реактивного сервиса на медленной зависимости и отмене запроса. Объясни, где остаётся занятое соединение или поток.
+
 <details>
 <summary>Почему Mono.just(blockingClient.get()) всё равно задержал event loop?</summary>
 

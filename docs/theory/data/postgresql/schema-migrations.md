@@ -1,5 +1,7 @@
 # PostgreSQL: изменение схемы и перенос данных без остановки сервиса
 
+При миграции схемы рабочая база какое-то время обслуживает старую и новую версии приложения. Разберём, как сохранять совместимость, запускать перенос данных и проверять момент переключения.
+
 [Все темы PostgreSQL](README.md) · [SQL и ограничения](sql-and-schema.md) · [Выпуск в Kubernetes](../../operations/kubernetes/README.md#выпуск-с-изменением-контрактов-и-данных) · [Практикум миграции суммы возврата](../../../labs/payments/refund-schema-rollout.md)
 
 ## Схема живёт дольше одного релиза
@@ -131,6 +133,8 @@ CHECK в SQL принимает UNKNOWN, поэтому `state_code IN (...)` н
 [Flyway: validate](https://documentation.red-gate.com/flyway/reference/commands/validate) · [Flyway: история схемы](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/flyway-schema-history-table) · [Liquibase: changeset и checksum](https://docs.liquibase.com/community/user-guide-5-0/what-is-a-changeset-checksum)
 
 ## Самопроверка
+
+Пройди миграцию в обратном направлении и объясни, какое состояние сохранится после остановки на каждом шаге. Назови проверку перед удалением старого формата.
 
 <details>
 <summary>Backfill поставил старый статус поверх нового. Как исправить границу записи?</summary>

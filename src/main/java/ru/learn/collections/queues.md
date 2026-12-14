@@ -6,6 +6,8 @@
 
 ## Операции
 
+Операции очереди описывают, как добавить элемент, посмотреть следующий или забрать его. Особое внимание удели случаю, когда очередь пуста или заполнена.
+
 | Действие | Сразу, с особым результатом | Сразу, с исключением | Ждать в `BlockingQueue` | Ждать до таймаута в `BlockingQueue` |
 | --- | --- | --- | --- | --- |
 | Добавить | `offer(e)` → `false`, если нет места | `add(e)` → `IllegalStateException`, если нет места | `put(e)` | `offer(e, timeout, unit)` → `false` по истечении таймаута |
@@ -17,6 +19,8 @@
 `ArrayDeque`, `PriorityQueue` и конкурентные очереди из таблицы ниже запрещают `null`. `LinkedList` допускает `null`, поэтому его `poll()` с таким элементом невозможно отличить от `poll()` пустой очереди по возвращённому значению. [LinkedList](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/LinkedList.html)
 
 ## Выбор реализации
+
+Очередь выбирают по порядку выдачи, ограничению размера и числу потоков. Сопоставь свойства задачи с контрактом реализации.
 
 | Реализация | Порядок и ёмкость | Где увидеть в коде |
 | --- | --- | --- |
@@ -37,10 +41,14 @@
 
 ## Приоритет и задержка
 
+Элемент может стать следующим из-за приоритета или из-за наступления времени выдачи. Сравни, как оба правила влияют на порядок обработки.
+
 - `PriorityQueue` и `PriorityBlockingQueue` выбирают наименьший элемент по заданному `Comparator`. Для равного приоритета порядок не гарантирован. Если нужен FIFO внутри приоритета, сравнивай затем по монотонному номеру поступления. Обход итератором читает содержимое без гарантии сортировки. Для обработки по приоритету извлекай элементы через `poll` или `take`. Поля, по которым сравниваются задачи, должны оставаться стабильными, пока задача в куче. [PriorityQueue](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/PriorityQueue.html) · [PriorityBlockingQueue](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/PriorityBlockingQueue.html)
 - `DelayQueue` хранит `Delayed`. `getDelay` сообщает оставшееся время, `compareTo` задаёт порядок по сроку. `peek()` и `element()` могут показать будущий элемент, `size()` учитывает и будущие элементы, а `poll()` вернёт `null`, пока ни один срок не наступил. `take()` ждёт готовую задачу. Для относительных задержек используй разность значений `System.nanoTime()`. [DelayQueue](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/DelayQueue.html) · [System.nanoTime](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/System.html#nanoTime())
 
 ## Обмен между потоками
+
+Когда один поток производит данные, а другой их обрабатывает, очередь становится точкой передачи. От её ёмкости и правил ожидания зависит, что произойдёт при разной скорости работы потоков.
 
 - **Перегрузка.** Лимит ограничивает число заданий в буфере. Когда он заполнен, `offer` даёт немедленный отказ, `offer` с таймаутом ограничивает ожидание, `put` ждёт освобождения места или прерывания. Выбор зависит от того, может ли производитель ждать, сообщить об отказе или повторить постановку. `remainingCapacity()` показывает состояние на момент вызова. Для решения о принятии новой задачи используй результат `offer`. [BlockingQueue](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/BlockingQueue.html)
 - **Извлечение.** Между `isEmpty()` и `poll()` другой потребитель может забрать элемент. Используй сам `poll()` и обработай `null` или вызови `take()`, если нужно дождаться работы. У `ConcurrentLinkedQueue` вычисление `size()` требует обхода очереди и при изменениях может вернуть неточное значение. Порядок извлечения FIFO сам по себе не задаёт порядок завершения задач у нескольких обработчиков. [ConcurrentLinkedQueue](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentLinkedQueue.html) · [BlockingQueue](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/BlockingQueue.html)
